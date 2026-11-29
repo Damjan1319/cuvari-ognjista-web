@@ -1295,7 +1295,7 @@ muteBtn.onclick=()=>{save.muted=!save.muted;persist();syncMute();ac()};
 function crestSvg(color,name){const ch=(name||'?').replace(/^(Pleme|Odred|Vojska|Dahija)\s+/i,'').trim().charAt(0).toUpperCase()||'?';
  return`<svg viewBox="0 0 40 46"><path d="M4 4h32v16c0 12-8 19-16 23C12 39 4 32 4 20z" fill="${color}" stroke="#efe3c8" stroke-opacity=".55" stroke-width="1.6"/><path d="M4 4h32v6H4z" fill="#000" opacity=".22"/><text x="20" y="29" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="17" fill="#fff8e6">${esc(ch)}</text></svg>`}
 /* ---------- brzina na slabijim telefonima: automatska grafika ---------- */
-var LOWFX=false;
+var LOWFX=false,FXN=0;
 const GFX_NAMES=['Brza','Srednja','Lepa'];
 function gfxIsPhone(){return Math.min(innerWidth,innerHeight)<760&&(('ontouchstart' in window)||navigator.maxTouchPoints>0)}
 function gfxLevel(){let q=save&&save.gfx!==undefined&&save.gfx!==null&&save.gfx!=='auto'?+save.gfx:(save&&save.gfxAuto!==undefined?+save.gfxAuto:null);
@@ -1622,7 +1622,7 @@ const H3D={"strahinja": {"f": "strahinja", "w": 301, "h": 315, "cx": 125, "fy": 
 const A3D={"stit": {"f": "stit", "w": 233, "h": 252, "cx": 89, "fy": 243, "ph": 182}, "koplja": {"f": "koplja", "w": 281, "h": 245, "cx": 137, "fy": 232, "ph": 182}, "strel": {"f": "strel", "w": 245, "h": 219, "cx": 107, "fy": 207, "ph": 190}};
 const F3D={"osm_pesak": {"f": "osm_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 147}, "biz_pesak": {"f": "biz_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 158}, "osm_koplje": {"f": "osm_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 147}, "osm_strel": {"f": "osm_strel", "w": 192, "h": 176, "cx": 84, "fy": 166, "ph": 147}, "osm_teski": {"f": "osm_teski", "w": 172, "h": 182, "cx": 73, "fy": 160, "ph": 145}, "dah_pesak": {"f": "dah_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 145}, "dah_koplje": {"f": "dah_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 145}, "dah_strel": {"f": "dah_strel", "w": 192, "h": 170, "cx": 84, "fy": 160, "ph": 145}, "dah_teski": {"f": "dah_teski", "w": 172, "h": 173, "cx": 73, "fy": 151, "ph": 126}, "krd_pesak": {"f": "krd_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 145}, "krd_koplje": {"f": "krd_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 145}, "krd_strel": {"f": "krd_strel", "w": 192, "h": 170, "cx": 84, "fy": 160, "ph": 145}, "krd_teski": {"f": "krd_teski", "w": 172, "h": 173, "cx": 73, "fy": 151, "ph": 126}, "biz_koplje": {"f": "biz_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 158}, "biz_strel": {"f": "biz_strel", "w": 192, "h": 185, "cx": 84, "fy": 174, "ph": 158}, "biz_teski": {"f": "biz_teski", "w": 172, "h": 174, "cx": 73, "fy": 153, "ph": 139}, "ugr_pesak": {"f": "ugr_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 153}, "ugr_koplje": {"f": "ugr_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 153}, "ugr_strel": {"f": "ugr_strel", "w": 192, "h": 180, "cx": 84, "fy": 169, "ph": 153}, "ugr_teski": {"f": "ugr_teski", "w": 172, "h": 173, "cx": 73, "fy": 152, "ph": 134}, "bug_pesak": {"f": "bug_pesak", "w": 182, "h": 198, "cx": 70, "fy": 190, "ph": 148}, "bug_koplje": {"f": "bug_koplje", "w": 220, "h": 193, "cx": 108, "fy": 182, "ph": 148}, "bug_strel": {"f": "bug_strel", "w": 192, "h": 172, "cx": 84, "fy": 162, "ph": 148}, "bug_teski": {"f": "bug_teski", "w": 172, "h": 173, "cx": 73, "fy": 151, "ph": 130}, "osm_vodja": {"f": "osm_vodja", "w": 256, "h": 255, "cx": 128, "fy": 231, "ph": 192}, "dah_vodja": {"f": "dah_vodja", "w": 256, "h": 255, "cx": 128, "fy": 231, "ph": 191}, "krd_vodja": {"f": "krd_vodja", "w": 256, "h": 243, "cx": 128, "fy": 219, "ph": 189}, "biz_vodja": {"f": "biz_vodja", "w": 256, "h": 254, "cx": 128, "fy": 231, "ph": 211}, "ugr_vodja": {"f": "ugr_vodja", "w": 256, "h": 249, "cx": 128, "fy": 226, "ph": 206}, "bug_vodja": {"f": "bug_vodja", "w": 256, "h": 251, "cx": 128, "fy": 227, "ph": 207}};
 const H3D_COL={i:[0,4],m:[4,8],a:[12,6]},H3D_ROW={f:0,s:1,b:2};
-function d3get(o){if(!o)return null;if(!o.img){o.img=new Image();o.img.onload=()=>{o.sx=o.img.naturalWidth/(o.w*18);o.sy=o.img.naturalHeight/(o.h*3);o.ok=1};o.img.src='a3d/'+(typeof gfxLo==='function'&&gfxLo()?'lo/':'')+o.f+'.webp?v='+A3V}return o.ok?o:null}
+function d3get(o){if(!o)return null;if(!o.img){o.img=new Image();o.img.onload=()=>{o.sx=o.img.naturalWidth/(o.w*18);o.sy=o.img.naturalHeight/(o.h*3);const k=()=>{o.ok=1};try{o.img.decode?o.img.decode().then(k,k):k()}catch(e){k()}};o.img.src='a3d/'+(typeof gfxLo==='function'&&gfxLo()?'lo/':'')+o.f+'.webp?v='+A3V}return o.ok?o:null}
 function d3pre(){for(const T of[H3D,A3D])for(const k in T)d3get(T[k])}
 function d3preFac(f){if(!f)return;f={tat:'bug',srb:'ugr'}[f]||f;for(const r of['pesak','koplje','strel','teski','vodja'])d3get(F3D[f+'_'+r])}
 setTimeout(()=>{d3pre();const fs=[...new Set(Object.values(typeof LFOE!=='undefined'?LFOE:{}).map(x=>x&&x[0]))];
@@ -1660,7 +1660,7 @@ setTimeout(()=>{
   if(e.boss){g.strokeStyle=`rgba(217,69,95,${.35+.2*Math.sin(t*4)})`;g.lineWidth=2;ell(g,0,0,16*sh,5*sh);g.stroke()}
   if(e.type==='barjaktar'&&state==='play'){g.fillStyle=`rgba(170,30,30,${.12+.06*Math.sin(t*3)})`;ell(g,0,0,160,60);g.fill()}
   if(e.bf>0&&e.type!=='barjaktar'){g.strokeStyle='rgba(200,40,40,.45)';g.lineWidth=1.4;ell(g,0,0,12*sh,4*sh);g.stroke()}
-  if(e.hitT>0&&!LOWFX)g.filter='brightness(2.2) saturate(.4)';if(e.stun>0&&!LOWFX)g.filter='grayscale(.6) brightness(.9)';g.globalAlpha*=1-Math.min(1,e.born||0);
+  if(e.hitT>0&&!LOWFX){if(FXN<5){FXN++;g.filter='brightness(2.2) saturate(.4)'}else g.globalAlpha*=.72}else if(e.stun>0&&!LOWFX&&FXN<5){FXN++;g.filter='grayscale(.6) brightness(.9)'}g.globalAlpha*=1-Math.min(1,e.born||0);
   d3blit(g,o,st,f,vw,face,H/o.ph);g.restore();e._d3={o,f:st==='a'?f:0,st:st==='a'?'a':'i',vw,face,H,yo}};
  const _et=enemyTop;enemyTop=function(e){if(foe3d(e))return e.y+e.r*.75-e._fh*1.02;return _et(e)};
  const _ey=drawEyes;drawEyes=function(g,e,t){if(foe3d(e))return;return _ey(g,e,t)};
@@ -2126,7 +2126,7 @@ function stickShot(s,where){if(!(s.kind==='strela'||s.kind==='noz'||s.arrow))ret
  let x=s.x,y=s.y-h;
  if(!wall){y=s.y+12+(R()-.5)*4;ang=s.kind==='noz'?(s.vx>=0?1.15:Math.PI-1.15)+(R()-.5)*.3:Math.atan2(Math.abs(Math.sin(ang))*.4+.9,Math.cos(ang))}
  list.push({x,y,ang,kind:s.kind==='noz'?'noz':'strela',enemy:!!s.arrow,t:0,wall,dep:wall?.45:.38+R()*.12});
- if(list.length>70)list.splice(0,list.length-70);
+ if(list.length>40)list.splice(0,list.length-40);
  burst(x,y,wall?'#c9b48f':'#8a7458',wall?5:4,wall?90:60,1.4,.35)}
 
 function tickStuck(dt){const l=G.stuck;if(!l||!l.length)return;for(const q of l)q.t+=dt;G.stuck=l.filter(q=>q.t<6)}
@@ -2136,9 +2136,9 @@ function drawStuck(g,inView){const l=G.stuck;if(!l)return;
   g.save();g.globalAlpha=a;
   if(!q.wall){g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(q.x-ux*6,q.y+1,7,1.6,0,0,7);g.fill();
    g.fillStyle='rgba(60,44,28,.55)';g.beginPath();g.ellipse(q.x,q.y,2.6,1.1,0,0,7);g.fill()}
-  const clip=()=>{if(!q.wall){g.beginPath();g.rect(q.x-40,q.y-60,80,60.5);g.clip()}};
-  if(q.kind==='noz'){g.save();clip();const d=9.5*q.dep;drawKnifeAt(g,q.x+ux*d-ux*9.5,q.y+uy*d-uy*9.5,q.ang+wob,1,1);g.restore()}
-  else{const L=24;g.save();clip();const dd=q.wall?0:L*q.dep;drawArrowAt(g,q.x+ux*dd,q.y+uy*dd,q.ang+wob,L,{noHead:true,fletch:q.enemy?['#2a2a2a','#6a5a48']:null,shaft:q.enemy?'#6e5230':null});g.restore()}
+  const clip=()=>{};
+  if(q.kind==='noz'){g.save();const d=9.5*q.dep;drawKnifeAt(g,q.x+ux*d-ux*9.5,q.y+uy*d-uy*9.5,q.ang+wob,1,1);g.restore()}
+  else{const L=q.wall?24:24*(1-q.dep);g.save();const dd=0;drawArrowAt(g,q.x+ux*dd,q.y+uy*dd,q.ang+wob,L,{noHead:true,fletch:q.enemy?['#2a2a2a','#6a5a48']:null,shaft:q.enemy?'#6e5230':null});g.restore()}
   g.restore()}}
 /* ---------- vitezovi u oklopu: Strahinja, Miloš, Dušan (po crtežima) ---------- */
 const STEEL='#9aa3ab';
@@ -2730,7 +2730,7 @@ function update(dt){
    else if(e.type==='vampir'){e.blT=(e.blT===undefined?3+R()*2:e.blT)-dt;chase=d<G.light+360;sp=e.sp[1];
     if(e.blT<=0&&d>110&&d<520){e.blT=5+R()*2;const a=Math.atan2(dy,dx)+Math.PI+(R()-.5)*1.4;burst(e.x,e.y-20,'#3a3028',16,140,2.6);e.x=clamp(tg.x+Math.cos(a)*55,30,G.W-30);e.y=clamp(tg.y+Math.sin(a)*55,30,G.H-30);burst(e.x,e.y-20,'#5a4a3a',20,160,2.6);sfx.dash()}}
    else if(e.type==='vitez'&&!e.home){chase=d<540+e.ag*200;sp=chase?e.sp[1]*(d<170?1.4:1):e.sp[0]}
-   else if(e.type==='ratnik'||e.type==='vitez'){const hd=Math.hypot(e.x-e.home.x,e.y-e.home.y);e.aggro=Math.max(0,(e.aggro||0)-dt);chase=(d<340&&hd<520)||e.aggro>0;sp=chase?e.sp[1]:e.sp[0];
+   else if(e.type==='ratnik'||e.type==='vitez'){if(!e.home)e.home={x:e.x,y:e.y};const hd=Math.hypot(e.x-e.home.x,e.y-e.home.y);e.aggro=Math.max(0,(e.aggro||0)-dt);chase=(d<340&&hd<520)||e.aggro>0;sp=chase?e.sp[1]:e.sp[0];
     if(!chase&&hd>200){tx=(e.home.x-e.x)/hd;ty=(e.home.y-e.y)/hd}}
    else if(e.type==='vrac'){sp=e.sp[1];if(d<200){tx=-dx/d;ty=-dy/d}else if(d>300){tx=dx/d;ty=dy/d}else{tx=-dy/d*(e.seed>5?1:-1);ty=dx/d*(e.seed>5?1:-1);sp=e.sp[0]}
     e.atkT-=dt;if(e.atkT<=0&&d<420+e.ag*80){e.atkT=2.3-e.ag*.9;const a=Math.atan2(dy+10,dx);G.eshots.push({x:e.x+e.face*8,y:e.y-26,vx:Math.cos(a)*300,vy:Math.sin(a)*300,dmg:e.dmg,life:2.2,col:'#ff7a4a',r:4,arrow:true,tt:d/300});e.atkAn=.3;sfx.bow()}}
@@ -3640,14 +3640,14 @@ function hubTourSteps(){const tu=typeof touchUI!=='undefined'&&touchUI;return [
  {t:'Dobrodošao, branioče',x:'Ovo je tvoje selo. Neprijatelji kroz vekove napadaju srpske zemlje, a ti braniš <b>ognjište</b>, gradiš utvrđenje i vodiš junake kroz istorijske bitke. Pokazaću ti gde je šta.'},
  {t:'Ognjište',x:`Srce sela. Dok ognjište gori, selo živi. ${tu?'Prevuci prstom':'Prevuci mišem'} po selu da ga razgledaš, a <b>dodirni zgradu</b> da vidiš šta radi i da je dograđuješ.`,el:hearthRect,pad:14,round:1},
  {t:'Zalihe',x:'<b>Žar</b>, <b>kamen</b> i <b>gvožđe</b>. Na početku imaš nula. Zarađuješ ih u bitkama i od zgrada, a trošiš na gradnju, junake i vojsku.',el:'#resBox'},
- {t:'Tvoj odred',x:'Ime i grb tvog odreda, <b>trofeji</b> i <b>liga</b>. Pobede u ratu odreda donose trofeje i penju te u jaču ligu.',el:'#tribeBox'},
+ {t:'Tvoj odred',x:'Ime i grb tvog odreda, <b>trofeji</b> i <b>rang</b>. Pobede u ratu odreda donose trofeje i penju te u viši rang.',el:'#tribeBox'},
  {t:'Obaveštenja',x:'Zvonce čuva <b>sve poruke</b>: napade na selo, plen, ranjene vojnike, ishod bitaka. Crveni broj znači da imaš nepročitano.',el:'#logBtn',round:1,opt:true},
  {t:'Pohod',x:'<b>Ovde počinje igra.</b> 50 bitaka kroz srpsku istoriju, od Nemanjića do ustanaka. Svaka bitka je drugačija: braniš grad, nosiš vest, spasavaš zarobljene, ideš na megdan…',el:'.nav [data-sheet="pohod"]'},
  {t:'Junaci',x:'Strahinja, Dušan, Miloš i drugi. Svaki ima svoju <b>moć</b>. Ovde ih biraš i jačaš.',el:'.nav [data-sheet="junaci"]'},
  {t:'Utvrđenje',x:'Gradi i dograđuj: kamenolom, kovačnicu, kasarnu, zidine. Jače selo daje više zaliha i bolju vojsku. <b>Ranjeni vojnici</b> se ovde leče.',el:'.nav [data-sheet="utvrdjenje"]'},
  {t:'Rat odreda',x:'Napadaj okupatore i druge odrede, pošalji vojsku u pohod i brani se od njihovih napada.',el:'.nav [data-sheet="rat"]'},
  {t:'Bitka dana',x:'Svaki dan nova brza bitka od 90 sekundi, <b>ista za sve igrače</b>. Ruši neprijatelje u nizu za množilac i takmiči se za prvo mesto.',el:'#dailyBtn'},
- {t:'Tabela',x:'Rang lista pravih igrača: bitka dana, nedeljni poredak i lige.',el:'#tabBtn'},
+ {t:'Tabela',x:'Rang lista pravih igrača: bitka dana, nedeljni poredak i trofeji.',el:'#tabBtn'},
  {t:'Prijava',x:'Prijavi se Google nalogom da ti se napredak čuva i na drugom telefonu i da se vidiš na tabeli.',el:'#hubG',opt:true},
  {t:'Spreman si',x:'Kreni u prvu bitku u <b>Pohodu</b>. Kad god zatreba, uputstvo ponovo otvaraš dugmetom <b>?</b> pored imena odreda.',btn:'U Pohod'}]}
 function hubTour(auto){if(state!=='hub')return;if(typeof closeSheet==='function'&&sheetOpen)closeSheet();if(typeof vfit==='function'&&auto)vfit();
@@ -3728,7 +3728,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1795881275';
+const BUILD_ID='1795989885';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4318,11 +4318,11 @@ setInterval(()=>{const n=$('#nalet'),mp=document.querySelector('.mplate');if(!n|
 {const st=document.createElement('style');st.textContent='.mplate #nalet{position:static!important;transform:none!important;box-shadow:none!important;background:none!important;padding:0!important;gap:10px!important}.mplate.hasN>*:not(#nalet){display:none!important}.mplate:not(.hasN) #nalet{display:none!important}';document.head.appendChild(st)}
 
 /* --- pad neprijatelja, treperenje telefona, objašnjenje nove vrste bitke --- */
-{const _dm=dmgEnemy;dmgEnemy=function(e,d,kx,ky){const was=e&&e.hp>0;const r=_dm.apply(this,arguments);if(G&&was&&e.hp<=0&&!e.ally&&e._d3){(G.dead=G.dead||[]).push({x:e.x,y:e.y,d:e._d3,t:0,dir:(kx||(e.x-G.p.x))>=0?1:-1});if(G.dead.length>30)G.dead.shift()}
+{const _dm=dmgEnemy;dmgEnemy=function(e,d,kx,ky){const was=e&&e.hp>0;const r=_dm.apply(this,arguments);if(G&&was&&e.hp<=0&&!e.ally&&e._d3){(G.dead=G.dead||[]).push({x:e.x,y:e.y,d:e._d3,t:0,dir:(kx||(e.x-G.p.x))>=0?1:-1});if(G.dead.length>18)G.dead.shift()}
  if(G&&was&&e.hp<=0&&e.boss)buzz([60,40,90]);return r}}
 {const _u=update;update=function(dt){const r=_u.call(this,dt);if(G&&G.dead){for(const z of G.dead)z.t+=dt;G.dead=G.dead.filter(z=>z.t<1.5)}return r}}
 {const _ds=modeDs;modeDs=function(ds,t){_ds(ds,t);if(!G||!G.dead)return;for(const z of G.dead)ds.push({y:z.y-1,f:()=>{const D=z.d,o=D.o;if(!o||!o.ok)return;const g=ctx,k=Math.min(1,z.t/.32),ang=(1-Math.pow(1-k,2))*1.45*z.dir,al=z.t>1.05?Math.max(0,1-(z.t-1.05)/.45):1;
- g.save();g.translate(z.x,z.y+D.yo);g.globalAlpha*=al;g.rotate(ang);if(!LOWFX)g.filter='brightness(.75) saturate(.7)';d3blit(g,o,D.st,D.f,D.vw,D.face,D.H/o.ph);g.restore()}})}}
+ g.save();g.translate(z.x,z.y+D.yo);g.globalAlpha*=al;g.rotate(ang);if(!LOWFX&&FXN<5){FXN++;g.filter='brightness(.75) saturate(.7)'}else g.globalAlpha*=.8;d3blit(g,o,D.st,D.f,D.vw,D.face,D.H/o.ph);g.restore()}})}}
 function buzz(p){try{if(save.vib===0||!navigator.vibrate)return;navigator.vibrate(p)}catch(e){}}
 {const _hp=hurtPlayer;hurtPlayer=function(amt,src){const h0=G?G.hp:0;const r=_hp.apply(this,arguments);if(G&&G.hp<h0)buzz(G.hp<G.maxhp*.3?[40,30,40]:25);return r}}
 {const _kp=typeof kazanPour==='function'?kazanPour:null;if(_kp)kazanPour=function(k){buzz(70);return _kp.apply(this,arguments)}}
@@ -4413,7 +4413,7 @@ function endRun(win){const c=G.cfg,hid=G.hero.id;state='result';
   if(c.kind==='daily'){if(save.daily===dayKey())mult*=.3;else{save.daily=dayKey();note.push('Bitka dana je dobijena, plen je dvostruk')}}
   if(c.kind==='war')warAttackDone(c,crit,stars);
   if(c.kind==='def'&&save.lost&&save.lost[c.idx]){delete save.lost[c.idx];note.push(`${LNAMES[c.idx]} je ponovo pod tvojim barjakom, prihod opet stiže`)}
-  if(c.kind==='raid'){const rv=save.rivals.find(r=>r.name===c.rival.name);if(rv)rv.done=true;const tr=Math.round(c.tr*(.6+.2*stars));save.trophies+=tr;note.push(`${tr} trofeja više, liga ${league(save.trophies)}`);
+  if(c.kind==='raid'){const rv=save.rivals.find(r=>r.name===c.rival.name);if(rv)rv.done=true;const tr=Math.round(c.tr*(.6+.2*stars));save.trophies+=tr;note.push(`${tr} trofeja više, rang ${league(save.trophies)}`);
    save.log.unshift({t:Date.now(),txt:`Napali ste <b>${esc(c.name)}</b> i ugasili im ognjište`,w:true});save.log=save.log.slice(0,12)}
   for(const k of RES)loot[k]=Math.round((c.reward[k]||0)*mult);loot.zar+=G.lootZ;loot.gvozdje+=G.lootI||0;xp=Math.round(c.reward.xp*mult+G.xp)}
  else{sfx.lose();loot.zar=Math.round(G.lootZ*.4);xp=Math.round(G.xp*.5);
@@ -4557,7 +4557,7 @@ function ensureRivals(){const d=dayKey(),era=Math.min(REGIONS.length-1,Math.floo
    loot:{zar:nice(80+L*26),kamen:nice(60+L*18),gvozdje:nice(5+L*2.2)},done:false})}}
 
 function renderHub(){if(!save.tribe)return;const t=save.tribe;
- $('#tribeBox').innerHTML=`${crestSvg(t.color,t.name)}<div><b>${esc(t.name)}</b><small>${icon('tr')}${save.trophies}<i class="dm"></i>liga ${league(save.trophies)}</small></div><button class="snd" id="hubSnd" title="Zvuk"></button>`;$('#hubSnd').onclick=e=>{e.stopPropagation();toggleSnd()};syncMute();
+ $('#tribeBox').innerHTML=`${crestSvg(t.color,t.name)}<div><b>${esc(t.name)}</b><small>${icon('tr')}${save.trophies}<i class="dm"></i>rang ${league(save.trophies)}</small></div><button class="snd" id="hubSnd" title="Zvuk"></button>`;$('#hubSnd').onclick=e=>{e.stopPropagation();toggleSnd()};syncMute();
  renderRes();
  const top=topLevel();$('#navPohod').textContent=top>=NL?'osvojeno':`${REGIONS[Math.floor(top/10)].name}`;
  const h=curHero();$('#navJunaci').textContent=`${h.name}, ${save.heroes[h.id].lvl}. nivo`;
@@ -4567,7 +4567,7 @@ function renderHub(){if(!save.tribe)return;const t=save.tribe;
  document.querySelector('[data-sheet="rat"]').classList.toggle('hot',!!save.war&&save.war.myLeft>0);
  const avail=BUILD.some(b=>{const l=save.b[b.id];return l<b.max&&(b.id==='ognjiste'||l<save.b.ognjiste)&&canPay(b.cost(b.id==='ognjiste'?l:l))});
  document.querySelector('[data-sheet="utvrdjenje"]').classList.toggle('hot',avail);
- {const tb=$('#tabBtn');if(!tb._s){tb._s=1;tb.innerHTML=icon('tr')+'<div>Tabela<small>danas, nedelja, liga</small></div>'}}
+ {const tb=$('#tabBtn');if(!tb._s){tb._s=1;tb.innerHTML=icon('tr')+'<div>Tabela<small>danas, nedelja, trofeji</small></div>'}}
  const db=$('#dailyBtn'),ds=dlyState(),left=DTRIES-ds.tries,done=left<=0;db.className='daily'+(done?' done':'');
  const rk=ds.best?dailyRank(ds.best,ds.L||dailyStrength()):0;
  db.innerHTML=icon('daily')+(done?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>rezultat ${num(ds.best)}, nova sutra u zoru</small></div>`:ds.tries?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>još ${left} ${left===1?'pokušaj':'pokušaja'}${ds.best?`, najbolji ${num(ds.best)}`:''}</small></div>`:'<div>Bitka dana<small>3 izazova, isti za sve igrače</small></div>');
@@ -4597,10 +4597,10 @@ function leagueBoard(){const k=weekKey(),r2=mulberry32(hashStr(k+'liga'));const 
 function boardHtml(rows,meSc,meLbl){const me={name:save.tribe?save.tribe.name:'Tvoj odred',sc:meSc,me:1};const all=[...rows,me].sort((a,b)=>b.sc-a.sc);const rk=all.indexOf(me)+1;
  return {rk,html:`<ol class="tboard">${all.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}.</span><em>${crestSvg(x.me&&save.tribe?save.tribe.color:'#6a5a4a',x.name)}</em>${esc(x.name)}<b>${num(x.sc)}${meLbl||''}</b></li>`).join('')}</ol>`}}
 function sheetTabela(body){$('#shTitle').textContent='Tabela';$('#shSub').textContent='Tvoj odred među drugima';
- const tabs=[['dan','Danas'],['ned','Nedelja'],['liga','Liga']];let h='<div class="tabs">'+tabs.map(([k,n])=>`<button class="tab ${tabTab===k?'on':''}" data-tt="${k}">${n}</button>`).join('')+'</div>';
+ const tabs=[['dan','Danas'],['ned','Nedelja'],['liga','Trofeji']];let h='<div class="tabs">'+tabs.map(([k,n])=>`<button class="tab ${tabTab===k?'on':''}" data-tt="${k}">${n}</button>`).join('')+'</div>';
  if(tabTab==='dan'){const ds=dlyState();const L=ds.L||dailyStrength();const b=boardHtml(dailyBoard(L),ds.best||0);h+=`<div class="thead"><div><b>${ds.best?b.rk+'.':'-'}</b><small>tvoje mesto</small></div><div><b>${num(ds.best||0)}</b><small>najbolji rezultat danas</small></div><div><b>${DTRIES-ds.tries}</b><small>pokušaja ostalo</small></div></div>`+(ds.best?'':'<p class="tip">Odigraj Bitku dana da uđeš u tabelu.</p>')+b.html}
  else if(tabTab==='ned'){const w=weekState();const tot=Object.values(w.days).reduce((a,b)=>a+b,0);const b=boardHtml(weekBoard(),tot);h+=`<div class="thead"><div><b>${tot?b.rk+'.':'-'}</b><small>mesto ove nedelje</small></div><div><b>${num(tot)}</b><small>zbir Bitaka dana</small></div><div><b>${Object.keys(w.days).length}</b><small>dana odigrano</small></div></div><p class="tip">Zbir najboljih rezultata Bitke dana od ponedeljka. Nova nedelja počinje u ponedeljak.</p>`+b.html}
- else{const T=save.trophies,lg=league(T);const nx=LEAGUES.find(l=>l[0]>T);const b=boardHtml(leagueBoard(),T);h+=`<div class="thead"><div><b>${lg}</b><small>tvoja liga</small></div><div><b>${num(T)}</b><small>trofeja</small></div><div><b>${nx?num(nx[0]-T):'-'}</b><small>${nx?'do lige '+nx[1]:'najviša liga'}</small></div></div><p class="tip">Trofeje donose napadi na crne odrede i odbrana tvoje tvrđave.</p>`+b.html}
+ else{const T=save.trophies,lg=league(T);const nx=LEAGUES.find(l=>l[0]>T);const b=boardHtml(leagueBoard(),T);h+=`<div class="thead"><div><b>${lg}</b><small>tvoj rang</small></div><div><b>${num(T)}</b><small>trofeja</small></div><div><b>${nx?num(nx[0]-T):'-'}</b><small>${nx?'do ranga '+nx[1]:'najviši rang'}</small></div></div><p class="tip">Trofeje donose napadi na crne odrede i odbrana tvoje tvrđave.</p>`+b.html}
  body.innerHTML=h;body.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tabTab=b.dataset.tt;renderSheet()})}
 function sheetPohod(body){$('#shTitle').textContent='Pohod kroz istoriju';const top=topLevel();if(pohodReg===null)pohodReg=Math.min(REGIONS.length-1,Math.floor(top/10));
  $('#shSub').textContent=`Od Raške do Šumadije. Osvojeno ${doneCount()} od ${NL}, zvezda ${Object.values(save.stars).reduce((a,b)=>a+(b||0),0)} od ${NL*3}.`;
@@ -4742,7 +4742,7 @@ function warCfg(i){const w=save.war,m=w.enemy.members[i];const rv={name:`${m.nam
 
 function sheetRat(body){ensureRivals();ensureMembers();$('#shTitle').textContent='Rat odreda';
  $('#shSub').textContent=`Okupatori iz doba: ${REGIONS[Math.min(REGIONS.length-1,Math.floor(topLevel()/10))].era}`;
- let h=`<p class="tip" style="margin:0 0 10px">Napadni okupatore u okolini: <b>predvodi</b> bitku sam ili <b>pošalji vojsku</b> da se bori bez tebe. Pobeda donosi <b>plen</b> za gradnju i <b>trofeje</b> koji te penju u jaču ligu na tabeli. Vojnici koji padnu se oporavljaju.</p><div class="defbox"><div><b>${icon('tr')}${save.trophies}</b>trofeji, liga ${league(save.trophies)}</div><div><b>${defense()}</b>odbrana tvog utvrđenja</div></div>`;
+ let h=`<p class="tip" style="margin:0 0 10px">Napadni okupatore u okolini: <b>predvodi</b> bitku sam ili <b>pošalji vojsku</b> da se bori bez tebe. Pobeda donosi <b>plen</b> za gradnju i <b>trofeje</b> koji te penju na tabeli trofeja. Vojnici koji padnu se oporavljaju.</p><div class="defbox"><div><b>${icon('tr')}${save.trophies}</b>trofeji, rang ${league(save.trophies)}</div><div><b>${defense()}</b>odbrana tvog utvrđenja</div></div>`;
  const w=save.war;
  if(w){const sc=warScore(),left=Math.max(0,w.end-Date.now());
   h+=`<div class="sec">Rat traje još ${fmt(left/1000)}</div>
@@ -4985,6 +4985,17 @@ body.hudP #hud .mplate .bossbar{width:auto!important;max-width:100%;margin-left:
 addEventListener('resize',()=>setTimeout(hudLay,60));
 {const _s=start;start=function(c){const r=_s.apply(this,arguments);setTimeout(hudLay,30);setTimeout(hudLay,400);return r}}
 setInterval(()=>{if(typeof state!=='undefined'&&state==='play')hudLay()},700);
+// greška u jednom kadru ne sme da zamrzne igru: beleži je i nastavi
+function gameErr(e){try{console.error(e);const m=String(e&&e.message||e).slice(0,160),st=String(e&&e.stack||'').split('\n').slice(1,3).join('|').replace(/file:[^)]*\//g,'').slice(0,200);
+ const k='cuvari_err';let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}const key=m+st;
+ if(!a.some(x=>x.k===key)){a.unshift({k:key,m,st,t:Date.now(),b:typeof BUILD_ID!=='undefined'?BUILD_ID:''});a=a.slice(0,8);localStorage.setItem(k,JSON.stringify(a));
+  if(typeof cloudEv==='function')cloudEv('err',{m,st,ty:G&&G.cfg?String(G.cfg.type)+'/'+String(G.cfg.kind):state})}}catch(_){}}
+// veštine junaka na malom ekranu: dugme ispod, dijamanti u jednom redu
+{const st=document.createElement('style');st.textContent=`@media (max-width:440px){.uprow{grid-template-columns:1fr!important}.uprow .pips{flex-wrap:nowrap!important}.uprow>div:nth-child(2){justify-self:stretch;width:100%;order:3}.uprow>div:nth-child(2)>.btn,.uprow>div:nth-child(2)>.req,.uprow>div:nth-child(2)>.tip{width:100%!important;max-width:none!important;justify-content:center;box-sizing:border-box}.uprow .btn.up{min-height:42px}.uprow .d{order:2;margin-top:-2px}}`;document.head.appendChild(st)}
+// najviše 5 skupih filtera (bljesak pogotka) po kadru, ostali trepnu providnošću
+{const _r=renderGame;renderGame=function(){FXN=0;return _r.apply(this,arguments)}}
+// slike neprijatelja počnu da se učitavaju već dok igrač čita uvod bitke
+{const _i=intro;intro=function(c){try{d3preFac(c&&c.fac);if(c&&c.rival)d3preFac(c.rival.fac||'osm')}catch(e){}return _i.apply(this,arguments)}}
 
 const VIL={W:1800,H:1180,cx:900,gy:640};
 const mixC=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));const rgb=c=>`rgb(${c})`;
@@ -5129,16 +5140,17 @@ function renderTitle(t){const k=scale*dpr;ctx.setTransform(k,0,0,k,0,0);
 
 /* ---------- petlja ---------- */
 let hubT=0,affSig='',warT=0;
-function loop(now){const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;const t=now/1000;
- if(state==='play'&&G)update(dt);
+function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;const t=now/1000;
+ if(state==='play'&&G){try{update(dt)}catch(e){gameErr(e)}}
  try{ctx.setTransform(1,0,0,1,0,0);
   if(G&&(state==='play'||state==='pause'||state==='result'))pxRender(renderGame,t);
   else if(state==='title'||state==='found')pxRender(renderTitle,t);
-  else pxRender(drawFortress,t)}catch(e){console.error(e)}
+  else pxRender(drawFortress,t)}catch(e){gameErr(e)}
+ try{
  if(state==='hub'){hubT+=dt;if(hubT>1){hubT=0;tickHub();renderRes();
   const sig=[...document.querySelectorAll('#shBody [data-cost]')].map(b=>canPay(JSON.parse(b.dataset.cost))?1:0).join('');if(sig!==affSig){affSig=sig;if(sheetOpen)renderSheet();renderHub()}
-  warT=(warT||0)+1;if(save.war&&sheetOpen==='rat'&&warT%5===0)renderSheet()}}
- requestAnimationFrame(loop)}
+  warT=(warT||0)+1;if(save.war&&sheetOpen==='rat'&&warT%5===0)renderSheet()}}}catch(e){gameErr(e)}
+}
 dims();vfit();syncMute();syncPix();syncDoba();decorate();if(save.tribe)tickHub(true);
 addEventListener('resize',()=>{vfit()});
 

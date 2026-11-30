@@ -3426,9 +3426,12 @@ function cloudUI(){const t=$('#clTitle');if(t){t.innerHTML=CL.user?`Prijavljen: 
  body.insertAdjacentHTML('beforeend','<div class="realwrap"><p class="tip">Učitavam tabelu…</p></div>');
  const show=rows=>{if(tt!==tabTab||!body.isConnected)return;const w=body.querySelector('.realwrap');if(!w)return;
   if(!rows){w.innerHTML='<p class="tip">Tabela trenutno nije dostupna. Proveri internet.</p>';return}
-  w.innerHTML=rows.length?realBoardHtml(rows):`<div class="tempty"><b>Tabela je još prazna</b><span>${tt==='dan'?'Odigraj Bitku dana':'Igraj'} i budi prvi upisan.${CL.user?'':' Za upis u tabelu prijavi se Google nalogom.'}</span></div>`;
+  w.innerHTML=rows.length?realBoardHtml(rows):`<div class="tempty"><b>${tt==='ned'?'Nova nedelja je počela':'Tabela je još prazna'}</b><span>${tt==='ned'?'Nedeljna tabela kreće iz početka svakog ponedeljka. Odigraj Bitku dana i budi prvi upisan.':(tt==='dan'?'Odigraj Bitku dana':'Igraj')+' i budi prvi upisan.'}${CL.user?'':' Za upis u tabelu prijavi se Google nalogom.'}</span></div>`;
   const me=rows.findIndex(r=>r.me);const rk=body.querySelector('.thead div b');if(rk)rk.textContent=me>=0?(me+1)+'.':'-'};
- const wf=()=>new Promise(r=>{const t=()=>{if(CL.st==='load')setTimeout(t,200);else r(CL.fb)};cloudInit().then(t,t)});wf().then(fb=>{if(!fb)return show(null);const c=CL.boards[id];if(c)show(c);cloudBoard(id).then(show)})}}
+ const wf=()=>new Promise(r=>{const t=()=>{if(CL.st==='load')setTimeout(t,200);else r(CL.fb)};cloudInit().then(t,t)});wf().then(fb=>{if(!fb)return show(null);const c=CL.boards[id];if(c)show(c);cloudBoard(id).then(show);
+  if(tt==='ned')cloudBoard(prevWeekId()).then(rows=>{if(tt!==tabTab||!body.isConnected||!rows||!rows.length)return;let pw=body.querySelector('.prevwrap');if(!pw){const rw=body.querySelector('.realwrap');(rw||body).insertAdjacentHTML(rw?'afterend':'beforeend','<div class="prevwrap"></div>');pw=body.querySelector('.prevwrap')}
+   pw.innerHTML=`<div class="sec">Prošla nedelja</div>`+realBoardHtml(rows.slice(0,10))})})}}
+function prevWeekId(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day-7);return 'w-w'+dayKeyOf(d)}
 // posle bitke odmah upiši rezultat
 {const _er=endRun;endRun=function(win){const r=_er(win);if(CL.user)cloudPush(true);return r}}
 // pokretanje
@@ -3728,7 +3731,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796025902';
+const BUILD_ID='1796028543';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}

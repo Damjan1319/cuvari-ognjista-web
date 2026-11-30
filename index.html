@@ -641,7 +641,9 @@ body.manual #abBtn{bottom:96px}
  body.manual #abBtn{bottom:96px}
 }
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
-#hud,#hubUI,#sheet{inset:var(--st) var(--sr) var(--sb) var(--sl)}
+#hud{inset:var(--st) var(--sr) var(--sb) var(--sl)}
+#hubUI{inset:var(--st) var(--sr) 0 var(--sl)}#hubUI>.nav{margin-left:calc(-1*var(--sl));margin-right:calc(-1*var(--sr))}#hubG{margin-right:var(--sr)}
+#sheet{inset:0}.sheet-in{box-sizing:border-box;padding-top:var(--st);padding-bottom:var(--sb);padding-right:var(--sr)}
 .screen{padding-top:calc(max(12px,2vh) + var(--st));padding-bottom:calc(max(12px,2vh) + var(--sb))}
 html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #notes .ntf{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;cursor:pointer;touch-action:pan-y}
@@ -3731,7 +3733,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796028543';
+const BUILD_ID='1796034570';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}

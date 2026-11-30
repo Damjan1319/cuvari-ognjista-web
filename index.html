@@ -3728,7 +3728,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1795989885';
+const BUILD_ID='1796025902';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4996,6 +4996,13 @@ function gameErr(e){try{console.error(e);const m=String(e&&e.message||e).slice(0
 {const _r=renderGame;renderGame=function(){FXN=0;return _r.apply(this,arguments)}}
 // slike neprijatelja počnu da se učitavaju već dok igrač čita uvod bitke
 {const _i=intro;intro=function(c){try{d3preFac(c&&c.fac);if(c&&c.rival)d3preFac(c.rival.fac||'osm')}catch(e){}return _i.apply(this,arguments)}}
+// prozorčić zgrade: X za zatvaranje, a posle dogradnje ili popravke se sam zatvori
+function bpClose(){vsel=null;const el=$('#bpop');if(el)el.classList.remove('on')}
+{const st=document.createElement('style');st.textContent=`#bpop .bpx{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#6a4426,#2e1a0c);box-shadow:0 0 0 2px #1a0e06,0 0 0 3.5px #a87c40,0 4px 10px rgba(0,0,0,.5);color:#f6e6c2;font:700 20px/34px sans-serif;text-align:center;z-index:2}
+#bpop .bpx:active{transform:scale(.92)}#bpop .bp-h{padding-right:42px}`;document.head.appendChild(st)}
+{const _u=updateBpop;updateBpop=function(){const r=_u.apply(this,arguments);const el=$('#bpop');if(el&&!el.querySelector('.bpx')){const x=document.createElement('button');x.className='bpx';x.setAttribute('aria-label','Zatvori');x.textContent='×';x.onclick=e=>{e.stopPropagation();bpClose()};el.appendChild(x)}return r}}
+{const _up=upgradeBuilding;upgradeBuilding=function(id){const l0=save.b[id];const r=_up.apply(this,arguments);if(save.b[id]!==l0&&vsel===id)bpClose();return r}}
+{const _rp=repairBuilding;repairBuilding=function(id){const was=dmgd(id);const r=_rp.apply(this,arguments);if(was&&!dmgd(id)&&vsel===id)bpClose();return r}}
 
 const VIL={W:1800,H:1180,cx:900,gy:640};
 const mixC=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));const rgb=c=>`rgb(${c})`;

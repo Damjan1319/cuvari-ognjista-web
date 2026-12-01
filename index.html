@@ -3602,7 +3602,7 @@ function tutHide(){$('#tutBox').classList.remove('on');$('#tutHand').style.displ
   TUT.steps=[[touchUI?'Prevuci prstom po levoj strani ekrana da povedeš junaka.':'Kreći se strelicama ili tasterima WASD.',()=>Math.hypot(G.p.x-p0.x,G.p.y-p0.y)>90,null,1],
    ['Junak sam udara najbližeg neprijatelja. Priđi im i oboriš prvog.',()=>G.kills>=1],
    ['Fenjer troši ulje. Skupljaj žar koji ostaje za palima da ne utrne.',()=>G.sparksGot>=1||G.t-TUT.t0>14],
-   [`Moć junaka je spremna. Pritisni ${touchUI?'veliko dugme dole desno':'Space'}.`,()=>G.abUsed||G.t-TUT.t0>16,'#abBtn']];
+   [`Moć junaka je spremna. Pritisni ${touchUI?'dugme za moć, levo od Udara':'Space'}.`,()=>G.abUsed||G.t-TUT.t0>16,'#abBtn']];
   TUT.i=0;TUT.t0=0;save.tut=1;persist()}else{TUT.steps=[];tutHide()}return r}}
 {const _u=update;update=function(dt){const r=_u.call(this,dt);if(G&&TUT.steps.length&&state==='play'){const s=TUT.steps[TUT.i];if(!s){TUT.steps=[];tutHide();return r}
  if(!TUT.shown){TUT.shown=1;TUT.t0=G.t;tutShow(TUT.i+1,s[0],s[2],s[3])}if(G.t-TUT.t0>.8&&s[1]()){TUT.i++;TUT.shown=0;if(TUT.i>=TUT.steps.length){TUT.steps=[];tutHide();toast('Spreman si. Brani ognjište!')}}}
@@ -3762,7 +3762,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796126069';
+const BUILD_ID='1796129075';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5689,6 +5689,412 @@ for(const B of BUILD){const c0=B.cost;B.cost=l=>capCost(c0(l))}
  const rv=L[Math.floor(R()*L.length)];const mercy=save.raidLoss?.85:1;save.raidNext={name:rv.name,fac:rv.fac,atk:Math.round(rv.def*(.85+R()*.3)*mercy)};return save.raidNext}}
 {const _sr=simulateRaid;simulateRaid=function(silent){try{ensureRivals();const nx=save.raidNext;if(nx){const rv=(save.rivals||[]).find(r=>r.name===nx.name);if(rv&&rv.done)save.raidNext=null}
  if(!(save.rivals||[]).some(r=>!r.done)){if(!save._allDoneLog||save._allDoneLog!==dayKey()){save._allDoneLog=dayKey();save.log=save.log||[];save.log.unshift({t:Date.now(),txt:'Svi okolni odredi su pokoreni. Do sutra niko ne napada tvoje selo.',w:true})}return}}catch(e){}return _sr.apply(this,arguments)}}
+/* ===== Borbena muzika u slojevima (prema opasnosti) i realističniji zvuci borbe ===== */
+const MUS3={on:false,src:[],g:[],t:0,lastNear:0,LOOP:33.6};
+SNDF.push('boj_a','boj_b','boj_c','zvek1','zvek2','zvek3','zamah1','zamah2','udar1','udar2','blok','strela','vihor');
+// stari sistem pušta jednu pesmu; kad su slojevi učitani, borbom upravlja MUS3
+{const _w=musWant;musWant=function(){const w=_w.apply(this,arguments);return w==='boj'&&SB.boj_a&&SB.boj_b&&SB.boj_c?'boj3':w}}
+function mus3Start(){const a=AC;if(!a||MUS3.on)return;const t0=a.currentTime+.08;MUS3.src=[];MUS3.g=[];
+ ['boj_a','boj_b','boj_c'].forEach((k,i)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];s.loop=true;s.loopStart=0;s.loopEnd=Math.min(MUS3.LOOP,SB[k].duration);g.gain.value=0;s.connect(g).connect(a.destination);s.start(t0);MUS3.src.push(s);MUS3.g.push(g)});
+ MUS3.on=true;MUS3.g[0].gain.setTargetAtTime(.24,t0,.8);MUS3.g[1].gain.setTargetAtTime(.1,t0,1.2);try{play('rog',.35,.95)}catch(e){}}
+function mus3Stop(){const a=AC;if(!a||!MUS3.on)return;MUS3.g.forEach(g=>g.gain.setTargetAtTime(0,a.currentTime,.35));const ss=MUS3.src;setTimeout(()=>ss.forEach(s=>{try{s.stop()}catch(e){}}),1600);MUS3.on=false;MUS3.src=[];MUS3.g=[]}
+// koliko je bitka opasna: neprijatelji blizu, vođa, zdravlje
+function mus3Danger(){if(!G||!G.p)return 0;const p=G.p;let near=0,boss=0;for(const e of G.enemies){if(e.hp<=0||e.ally)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<460)near+=e.boss?4:(e.type==='vitez'||e.type==='gutac')?1.6:1;if(e.boss&&d<700)boss=e.ph2?2:1}
+ let I=Math.min(1,near/9);if(boss)I=Math.max(I,boss===2?1:.7);if(G.hp<G.maxhp*.45)I=Math.min(1,I+.25);return I}
+setInterval(()=>{try{const a=AC;if(!a)return;const want=musWant()==='boj3';if(want&&!MUS3.on)mus3Start();if(!want&&MUS3.on)mus3Stop();if(!MUS3.on)return;
+ const paused=state==='pause',I=paused?0:mus3Danger(),now=a.currentTime;
+ if(I>.12)MUS3.lastNear=now;const quiet=now-MUS3.lastNear>6; // tišina pre oluje: kad nikog nema, bubnjevi se povuku
+ const ga=paused?.1:.24,gb=paused?0:quiet?.05:.12+.2*Math.min(1,I/.45),gc=paused?0:I<.5?0:.24*Math.min(1,(I-.5)/.35);
+ MUS3.g[0].gain.setTargetAtTime(ga,now,.6);MUS3.g[1].gain.setTargetAtTime(gb,now,gb>MUS3.g[1].gain.value?.25:1.2);MUS3.g[2].gain.setTargetAtTime(gc,now,gc>MUS3.g[2].gain.value?.35:1.6)}catch(e){}},250);
+
+if(FEAT.sfx2){
+// ---- zvuci: zamah, zvek čelika, težak udarac, štit, strela, vihor ----
+const pick=(a)=>a[Math.floor(R()*a.length)];
+{const S=sfx,o=S.swing;S.swing=function(){if(lim('zamah3',70)&&play(pick(['zamah1','zamah2']),.42,.9+R()*.25))return;return o&&o.apply(this,arguments)}}
+{const _h=heavyStrike;heavyStrike=function(){const n0=G?G.macHits:0,third=G&&G.comboT>0&&G.comboN>=2;const r=_h.apply(this,arguments);try{if(!G)return r;
+ if(third)play('vihor',.55,.95+R()*.1);
+ if(G.macHits>n0){const p=G.p,rng=(G.st.range||80)+60;const arm=G.enemies.some(e=>e.hp>-999&&Math.hypot(e.x-p.x,e.y-p.y)<rng&&(e.boss||e.type==='vitez'||e.type==='gutac'||e.type==='barjaktar'));
+  setTimeout(()=>{if(arm)play(pick(['zvek1','zvek2','zvek3']),.5,.92+R()*.16);else play(pick(['udar1','udar2']),.55,.9+R()*.2)},45)}}catch(e){}return r}}
+{const _hp=hurtPlayer;hurtPlayer=function(amt,src){const h0=G?G.hp:0,bl=G&&G.blockOn;const r=_hp.apply(this,arguments);try{if(G&&src&&G.hp<h0){if(bl&&lim('blok2',120))play('blok',.6,.92+R()*.15);else if(src.type==='vrac'&&lim('strela2',400))play('strela',.22,.95+R()*.1)}}catch(e){}return r}}
+{const S=sfx,o=S.dash;S.dash=function(){if(lim('dash3',120)&&play('zamah2',.4,1.35))return;return o&&o.apply(this,arguments)}}
+}
+// strele: tiše i ređe (bile su prenapadne)
+{const S=sfx,o1=S.bow,o2=S.shoot;S.bow=function(){if(lim('bow4',160))play('bow',.12,1.15+R()*.15);return};S.shoot=function(){if(lim('shoot4',200))play('bow',.09,1.35+R()*.15);return}}
+/* ===== Istorijski detalji na mapama bitaka: predmeti iz svakog doba + kratka crtica kad junak priđe ===== */
+const HPROP={
+ krst:{n:'Kameni krst',t:'Kameni krstovi stajali su pored puteva i raskršća. Kod njih se molilo i zaklinjalo.'},
+ crkva:{n:'Ruševine crkvice',t:'Nemanjići su po Raškoj podizali zadužbine: Studenicu, Žiču, Mileševu, Sopoćane.'},
+ bozur:{n:'Božuri',t:'Po predanju, crveni božuri na Kosovu niču iz krvi junaka palih 1389.'},
+ barjak:{n:'Ratni barjak',t:'Pod barjakom se vojska okupljala. Ko izgubi barjak, gubi i boj.'},
+ kula:{n:'Kula sa bedema',t:'Despoti Stefan i Đurađ opasali su Beograd i Smederevo moćnim bedemima i kulama.'},
+ cesma:{n:'Hajdučka česma',t:'Kod izvora su se hajduci okupljali. Izlazili su u goru na Đurđevdan, a razilazili se na Mitrovdan.'},
+ vatra:{n:'Ugašena vatra',t:'Hajdučko konačište. Zimi su hajduci zimovali kod jataka, a leti su bili u gori.'},
+ sljiva:{n:'Šljivik',t:'Šumadija je ime dobila po gustoj šumi. Iz tih šuma je 1804. krenuo ustanak.'},
+ trestop:{n:'Top od trešnje',t:'Ustanici su topove pravili od trešnjevih debala, izdubljenih i okovanih gvožđem.'},
+ sanac:{n:'Šanac',t:'Ustanici su kopali zemljane šančeve i branili ih iza balvana, kao na Deligradu i Čegru.'},
+ karaula:{n:'Karaula',t:'Karaule su bile granične straže Kneževine prema turskoj granici.'},
+ top:{n:'Poljski top',t:'Topovi su odlučivali bitke u ratovima 1876–1878. i u Balkanskim ratovima.'},
+ krajputas:{n:'Krajputaš',t:'Krajputaš je kameni spomen uz put, podignut vojniku koji je pao daleko od kuće.'},
+ rov:{n:'Rov',t:'U Balkanskim ratovima vojska se ukopavala na brdima, kao na Bregalnici 1913.'},
+ trobojka:{n:'Srpska trobojka',t:'Crveno-plavo-bela trobojka postala je zastava Srbije Sretenjskim ustavom 1835.'}};
+const HPROP_REG=[['crkva',1],['krst',3]],HPR=[
+ [['crkva',1],['krst',3]],
+ [['bozur',7],['barjak',1],['krst',1]],
+ [['kula',2],['krst',1],['barjak',1]],
+ [['cesma',1],['vatra',2],['krst',1]],
+ [['sljiva',5],['trestop',1],['sanac',1]],
+ [['karaula',1],['top',2],['krajputas',2],['trobojka',1]],
+ [['rov',2],['top',2],['krajputas',1],['trobojka',1]]];
+function hpPlace(){G.hprops=[];const c=G.cfg;if(!FEAT.hprops||!c||c.reg===undefined||c.kind==='vdef')return;const list=HPR[c.reg]||HPR[0];
+ for(const [k,n] of list)for(let i=0;i<n;i++){let pos=null;for(let t=0;t<60&&!pos;t++){const q=freePos(0,80);if(Math.hypot(q.x-G.p.x,q.y-G.p.y)<150)continue;if(G.hprops.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<(k==='bozur'?120:260)))continue;if(G.terr&&G.terr.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<140))continue;pos=q}
+  if(pos)G.hprops.push({k,x:pos.x,y:pos.y,seen:0,s:.9+rnd()*.25})}}
+// crtanje u podlogu mape (svet-koordinate)
+function hpDraw(){const f=floor.getContext('2d'),PD=G.PAD,fs=G.fs;if(!fs)return;f.save();f.setTransform(fs,0,0,fs,PD*fs,PD*fs);
+ const sh=(x,y,rx,ry)=>{f.fillStyle='rgba(0,0,0,.28)';f.beginPath();f.ellipse(x,y,rx,ry,0,0,7);f.fill()};
+ const stone=(a)=>`rgba(${150+a},${144+a},${132+a},1)`;
+ for(const o of G.hprops){const {x,y}=o,s=o.s;f.save();f.translate(x,y);f.scale(s,s);
+  switch(o.k){
+  case'krst':case'krajputas':{sh(0,2,16,5);f.fillStyle=stone(o.k==='krajputas'?-10:0);if(o.k==='krst'){f.fillRect(-4,-34,8,34);f.fillRect(-13,-26,26,7)}else{f.beginPath();f.moveTo(-9,0);f.lineTo(-9,-26);f.quadraticCurveTo(0,-36,9,-26);f.lineTo(9,0);f.fill();f.strokeStyle='rgba(60,40,30,.6)';f.lineWidth=1.4;f.beginPath();f.moveTo(0,-26);f.lineTo(0,-14);f.moveTo(-4,-21);f.lineTo(4,-21);f.stroke()}
+   f.fillStyle='rgba(0,0,0,.18)';f.fillRect(2,-30,2,30);break}
+  case'crkva':{sh(0,4,46,12);f.fillStyle=stone(-20);f.fillRect(-38,-30,76,30);f.fillStyle=stone(5);f.fillRect(-38,-30,76,4);
+   f.fillStyle=stone(-35);for(const [a,b,w,h] of [[-30,-46,18,16],[-6,-58,16,28],[18,-40,14,10]])f.fillRect(a,b,w,h);
+   f.fillStyle='#3a2a20';f.beginPath();f.moveTo(-7,0);f.lineTo(-7,-16);f.quadraticCurveTo(0,-24,7,-16);f.lineTo(7,0);f.fill();
+   f.fillStyle=stone(10);f.fillRect(0,-70,3,14);f.fillRect(-4,-66,11,3);f.fillStyle='rgba(60,90,40,.6)';for(let i=0;i<6;i++){f.beginPath();f.arc(-36+i*14,-1,5,0,7);f.fill()}break}
+  case'bozur':{for(let i=0;i<9;i++){const a=i*2.4,r=6+i*2.2,px=Math.cos(a)*r,py=Math.sin(a)*r*.5;f.strokeStyle='#3e6a2a';f.lineWidth=1.4;f.beginPath();f.moveTo(px,py+6);f.lineTo(px,py);f.stroke();
+   f.fillStyle=i%3?'#b3121a':'#d4202a';f.beginPath();f.arc(px,py,4.2,0,7);f.fill();f.fillStyle='rgba(255,220,120,.8)';f.beginPath();f.arc(px,py,1.2,0,7);f.fill()}break}
+  case'barjak':case'trobojka':{sh(0,2,10,4);f.fillStyle='#4a3018';f.fillRect(-1.5,-62,3,62);f.fillStyle='#d4a640';f.beginPath();f.arc(0,-63,2.6,0,7);f.fill();
+   if(o.k==='trobojka'){[['#c9302c',0],['#2a4a8a',8],['#f4f0e6',16]].forEach(([c,d])=>{f.fillStyle=c;f.fillRect(1.5,-60+d,30,8)})}
+   else{f.fillStyle='#b3261b';f.beginPath();f.moveTo(1.5,-60);f.lineTo(34,-56);f.lineTo(30,-46);f.lineTo(34,-36);f.lineTo(1.5,-38);f.fill();f.fillStyle='#f0dca0';f.fillRect(14,-54,3,14);f.fillRect(9,-49,13,3)}break}
+  case'kula':{sh(0,4,28,9);f.fillStyle=stone(-15);f.fillRect(-22,-60,44,60);f.fillStyle=stone(5);for(let i=0;i<4;i++)f.fillRect(-22+i*12,-68,8,8);
+   f.fillStyle='rgba(0,0,0,.25)';for(let r=0;r<5;r++)f.fillRect(-22,-50+r*11,44,1.3);f.fillStyle='#2a1e18';f.fillRect(-4,-40,8,12);f.fillStyle=stone(-40);f.beginPath();f.moveTo(22,-60);f.lineTo(30,-20);f.lineTo(22,0);f.fill();break}
+  case'cesma':{sh(0,4,26,8);f.fillStyle=stone(-10);f.fillRect(-20,-30,40,30);f.beginPath();f.moveTo(-22,-30);f.quadraticCurveTo(0,-44,22,-30);f.fill();f.fillStyle='#5a7a9a';f.fillRect(-14,-6,28,6);
+   f.fillStyle='#3a2a20';f.fillRect(-2,-20,4,6);f.strokeStyle='rgba(170,210,240,.85)';f.lineWidth=2;f.beginPath();f.moveTo(0,-14);f.quadraticCurveTo(1,-9,0,-5);f.stroke();break}
+  case'vatra':{f.fillStyle='rgba(30,20,15,.55)';f.beginPath();f.ellipse(0,0,16,6,0,0,7);f.fill();f.strokeStyle='#4a3020';f.lineWidth=3;for(let i=0;i<4;i++){const a=i*.8;f.beginPath();f.moveTo(Math.cos(a)*14,Math.sin(a)*5);f.lineTo(-Math.cos(a)*10,-Math.sin(a)*4);f.stroke()}
+   f.fillStyle='rgba(120,120,120,.5)';for(let i=0;i<7;i++){const a=i*.9;f.beginPath();f.arc(Math.cos(a)*18,Math.sin(a)*7,3,0,7);f.fill()}break}
+  case'sljiva':{sh(0,3,20,6);f.fillStyle='#4a3420';f.fillRect(-2,-26,4,26);f.fillStyle='#3e6a2a';f.beginPath();f.arc(0,-34,16,0,7);f.arc(-10,-28,10,0,7);f.arc(10,-28,10,0,7);f.fill();
+   f.fillStyle='#3a3070';for(let i=0;i<8;i++){f.beginPath();f.arc(-12+((i*7)%24),-40+((i*5)%18),2.2,0,7);f.fill()}break}
+  case'trestop':case'top':{sh(0,3,24,7);const wood=o.k==='trestop';f.fillStyle=wood?'#7a3a22':'#3a3a3a';f.save();f.rotate(-.18);f.fillRect(-20,-14,40,9);f.fillStyle=wood?'#3a3a3a':'#2a2a2a';for(const xx of(wood?[-14,-4,6,16]:[-18]))f.fillRect(xx,-15,2.5,11);f.restore();
+   f.fillStyle='#5a3a1e';f.beginPath();f.arc(-8,-3,7,0,7);f.arc(10,-3,7,0,7);f.fill();f.fillStyle='#2a1a10';f.beginPath();f.arc(-8,-3,2,0,7);f.arc(10,-3,2,0,7);f.fill();break}
+  case'sanac':case'rov':{const L=o.k==='rov'?120:90;f.fillStyle=o.k==='rov'?'rgba(60,45,30,.85)':'rgba(110,80,50,.9)';f.beginPath();f.ellipse(0,0,L/2,9,0,0,7);f.fill();
+   f.fillStyle='rgba(0,0,0,.35)';f.beginPath();f.ellipse(0,2,L/2-6,4,0,0,7);f.fill();if(o.k==='sanac'){f.strokeStyle='#5a3a1e';f.lineWidth=3;for(let i=-L/2+8;i<L/2-4;i+=10){f.beginPath();f.moveTo(i,-6);f.lineTo(i+4,-18);f.stroke()}}
+   else{f.fillStyle='rgba(150,130,100,.9)';for(let i=-L/2+6;i<L/2-4;i+=9){f.beginPath();f.ellipse(i,-8,5,3,0,0,7);f.fill()}}break}
+  case'karaula':{sh(0,4,26,8);f.fillStyle='#5a3a20';for(const xx of [-16,12])f.fillRect(xx,-50,4,50);f.fillStyle='#7a5030';f.fillRect(-20,-62,40,16);f.fillStyle='#5e2a1a';f.beginPath();f.moveTo(-24,-62);f.lineTo(0,-80);f.lineTo(24,-62);f.fill();
+   f.strokeStyle='#4a3018';f.lineWidth=2;f.beginPath();f.moveTo(-14,-46);f.lineTo(14,-8);f.moveTo(14,-46);f.lineTo(-14,-8);f.stroke();break}}
+  f.restore()}
+ f.restore()}
+{const _s=start;start=function(c){const r=_s.apply(this,arguments);try{if(G&&G.cfg&&!G.spect){hpPlace();hpDraw()}}catch(e){console.warn(e)}return r}}
+{const _mf=makeFloor;makeFloor=function(){const r=_mf.apply(this,arguments);try{if(G&&G.hprops&&G.hprops.length)hpDraw()}catch(e){}return r}}
+// kad junak priđe: kratka istorijska crtica (svaka vrsta najviše nekoliko puta, da ne smeta)
+{let acc=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{acc+=dt;if(acc<.3||!G||state!=='play'||!G.hprops)return r;acc=0;const p=G.p;
+ for(const o of G.hprops){if(o.seen)continue;if(Math.hypot(o.x-p.x,o.y-p.y)<95){o.seen=1;G.hprops.filter(q=>q.k===o.k).forEach(q=>q.seen=1);save.lore=save.lore||{};if((save.lore[o.k]||0)>=3)continue;save.lore[o.k]=(save.lore[o.k]||0)+1;
+  const P=HPROP[o.k];if(P){toast(`${P.n}: ${P.t}`);G.toastT=4.5}break}}}catch(e){}return r}}
+/* ===== Poznata bojišta: stvarna mesta iz istorije na mapama pohoda (reke, gradovi, manastiri, šančevi, rovovi) ===== */
+// Svaki nivo pohoda koji je stvarno mesto dobija svoj raspored. Sve je pod FEAT.hprops.
+const LSET={
+ 0:[{k:'grad',n:'Gradina Ras',t:'Tvrđava Ras na Gradini iznad reke Raške. Oko nje je nastala prva srpska država, po kojoj je ceo kraj nazvan Raška.',tw:4}],
+ 1:[{k:'reka',n:'Sitnica',p:.3,t:'Reka Sitnica. Oko 1168. Nemanja je kod Pantina porazio braću i vizantijsku vojsku. Brat Tihomir se udavio u Sitnici.'},{k:'logor',s:'viz',t:'Vizantijski logor. Braća Nemanjina doveli su vizantijsku pomoć, ali su izgubili.'}],
+ 2:[{k:'manastir',st:'beli',n:'Studenica',t:'Studenica, Nemanjina zadužbina od belog mermera. U njoj je sahranjen Stefan Nemanja.'}],
+ 3:[{k:'manastir',st:'crveni',n:'Žiča',t:'Žiča je obojena crveno. U njoj je 1217. Stefan Prvovenčani krunisan za kralja, a od 1219. tu je sedište arhiepiskopije.'}],
+ 4:[{k:'manastir',n:'Mileševa',t:'Mileševa, zadužbina kralja Vladislava. Na njenom zidu je freska Beli anđeo. Ovde su počivale mošti Svetog Save.'}],
+ 5:[{k:'manastir',n:'Sopoćani',t:'Sopoćani, zadužbina kralja Uroša Prvog. Njegove freske su među najlepšima u celoj Evropi tog doba.'}],
+ 6:[{k:'manastir',st:'beli',n:'Gradac',t:'Gradac je podigla kraljica Jelena Anžujska, žena kralja Uroša Prvog.'}],
+ 7:[{k:'grad',n:'Novo Brdo',t:'Novo Brdo je bio najveći rudnik srebra na Balkanu. Grad je pao 1455. posle četrdeset dana opsade.',tw:5}],
+ 8:[{k:'manastir',st:'dečani',n:'Visoki Dečani',t:'Visoki Dečani su zidani redovima svetlog i crvenkastog kamena. To je najveća sačuvana srednjovekovna crkva na Balkanu.'}],
+ 9:[{k:'logor',s:'srb',t:'Srpski logor kod Velbužda, 1330. Kralj Stefan Dečanski i mladi Dušan pobedili su bugarskog cara Mihaila Šišmana.'},{k:'logor',s:'bug',t:'Bugarski logor. Car Mihailo je čekao pomoć, a Srbi su udarili pre nego što je stigla.'}],
+ 10:[{k:'grad',n:'Skopska tvrđava',t:'U Skoplju je 1346. Dušan krunisan za cara. Tri godine kasnije tu je donet Dušanov zakonik.',tw:4}],
+ 11:[{k:'manastir',n:'Sveti Arhangeli',t:'Manastir Svetih Arhangela kod Prizrena, zadužbina cara Dušana, gde je i sahranjen.'}],
+ 12:[{k:'reka',n:'Marica',o:'h',p:.28,t:'Reka Marica. Tu su 1371. pali kralj Vukašin i despot Uglješa. Posle te bitke Turci su ušli duboko na Balkan.'},{k:'logor',s:'srb',t:'Srpski logor na Marici. Turski noćni napad je iznenadio vojsku dok je spavala.'}],
+ 13:[{k:'grad',n:'Kruševac',t:'Kruševac je bio prestonica kneza Lazara. U gradu je podigao dvorsku crkvu Lazaricu.',tw:4},{k:'manastir',n:'Lazarica',st:'crveni',t:'Lazarica, dvorska crkva kneza Lazara, od crvene opeke i kamena.'}],
+ 14:[{k:'logor',s:'srb',t:'Na Dubravnici kod Paraćina, 1381, vojvode Crep i Vitomir pobedili su tursku vojsku.'}],
+ 15:[{k:'manastir',n:'Ravanica',st:'crveni',t:'Ravanica je zadužbina kneza Lazara. U njoj su njegove mošti.'}],
+ 16:[{k:'reka',n:'Toplica',p:.72,t:'Kod Pločnika na Toplici knez Lazar je 1386. pobedio vojsku sultana Murata.'},{k:'logor',s:'tur',t:'Turski logor kod Pločnika. Murat se posle poraza povukao.'}],
+ 17:[{k:'manastir',st:'gracanica',n:'Gračanica',t:'Gračanica, zadužbina kralja Milutina. Pet kupola joj se penje jedna iznad druge.'}],
+ 18:[{k:'logor',s:'srb',t:'Lazarev logor uoči Vidovdana. Po predanju, na Lazarevoj večeri Miloš Obilić se zakleo da će ubiti sultana.'},{k:'polje',t:'Božuri. Po predanju niču iz krvi junaka palih na Kosovu.'}],
+ 19:[{k:'humka',n:'Gazimestan',t:'Gazimestan, brdo na Kosovu polju za koje se vezuje mesto boja 15. juna 1389. Tu su pali i knez Lazar i sultan Murat.'},{k:'reka',n:'Lab',p:.22,t:'Reka Lab. Bitka se vodila na polju između Laba i Sitnice.'},{k:'logor',s:'tur',t:'Turski logor. Muratova vojska došla je sa juga, od Prištine.'},{k:'polje',t:'Božuri na Kosovu polju.'}],
+ 20:[{k:'logor',s:'srb',t:'Kod Tripolja, 1403, despot Stefan je pobedio vojsku Vuka Lazarevića i Brankovića.'}],
+ 21:[{k:'dunav',n:'Sava i Dunav',t:'Ušće Save u Dunav. Despot Stefan je 1404. Beograd učinio prestonicom i podigao nove bedeme.'},{k:'grad',n:'Beogradski grad',t:'Gornji grad i despotova kula. Ovde je Stefan Lazarević napisao Slovo ljubve.',tw:5}],
+ 22:[{k:'grad',n:'Novo Brdo',t:'Opsada Novog Brda. Rudarski grad se branio četrdeset dana.',tw:5},{k:'logor',s:'tur',t:'Turski opsadni logor pod Novim Brdom.'}],
+ 23:[{k:'manastir',st:'manasija',n:'Manasija',t:'Manasija, zadužbina despota Stefana, opasana bedemima i kulama kao tvrđava. Uz nju je radila Resavska škola prepisivača.'}],
+ 24:[{k:'manastir',n:'Kalenić',st:'crveni',t:'Kalenić, crkva ukrašena kamenom plastikom, iz vremena despota Stefana.'}],
+ 25:[{k:'dunav',n:'Dunav',t:'Dunav kod ulaza u Đerdap. Golubac je čuvao ovaj prolaz reke.'},{k:'grad',n:'Golubački grad',t:'Golubački grad, devet kula na steni iznad Dunava.',tw:6}],
+ 26:[{k:'dunav',n:'Dunav',t:'Dunav kod Rama. Tvrđava je čuvala prelaz preko reke.'},{k:'grad',n:'Ram',t:'Tvrđava Ram nad Dunavom.',tw:4}],
+ 27:[{k:'dunav',n:'Dunav',t:'Smederevo leži na ušću Jezave u Dunav.'},{k:'grad',n:'Smederevski grad',t:'Smederevski grad je despot Đurađ podigao 1428–1430. Grad ima trouglasti oblik i 25 kula.',tw:7}],
+ 28:[{k:'dunav',n:'Sava i Dunav',t:'Ušće. Ugarska flota je 1456. probila tursku blokadu na Dunavu.'},{k:'grad',n:'Beogradski grad',t:'Opsada 1456. Branioci Janka Hunjadija odbili su vojsku sultana Mehmeda Drugog.',tw:5},{k:'logor',s:'tur',t:'Opsadni logor sultana Mehmeda Drugog.'}],
+ 29:[{k:'dunav',n:'Dunav',t:'Dunav pod Smederevom.'},{k:'grad',n:'Smederevo',t:'Smederevo je palo 1459. Time je prestala srpska srednjovekovna država.',tw:7},{k:'logor',s:'tur',t:'Turski logor pod Smederevom.'}],
+ 30:[{k:'cesma',n:'Hajdučka česma',t:'Kod izvora su se hajduci skupljali na Đurđevdan. Do Mitrovdana su bili u gori.'},{k:'logor',s:'haj',t:'Hajdučko konačište.'}],
+ 33:[{k:'logor',s:'haj',t:'Starina Novak je bio hajdučki harambaša. Kasnije se borio uz Mihaila Hrabrog protiv Turaka.'}],
+ 36:[{k:'dunav',n:'Sava i Dunav',t:'Pod patrijarhom Arsenijem Trećim 1690. desetine hiljada ljudi prelaze Savu i Dunav na sever.'},{k:'zbeg',t:'Zbeg. Narod nosi ono što može da ponese i beži pred osvetom.'}],
+ 37:[{k:'logor',s:'srb',t:'Kočina krajina, 1788. Koča Anđelković diže Srbe uz Austriju protiv Turaka.'}],
+ 38:[{k:'dunav',n:'Sava i Dunav',t:'Beograd pod dahijama.'},{k:'grad',n:'Beogradski grad',t:'Dahije su 1801. preotele vlast u Beogradskom pašaluku.',tw:5}],
+ 39:[{k:'cesma',n:'Krajputaš',kr:1,t:'Seča knezova, 1804. Dahije ubijaju srpske knezove, a narod se diže na ustanak.'}],
+ 40:[{k:'jaruga',n:'Marićevića jaruga',t:'Marićevića jaruga u Orašcu. Na Sretenje 1804. ovde je Karađorđe izabran za vožda.'},{k:'barjak',t:'Barjak ustanka, podignut na zboru u Orašcu.'}],
+ 41:[{k:'sanac',n:'Šanac na Ivankovcu',t:'Na Ivankovcu kod Ćuprije, 1805, ustanici su prvi put pobedili vojsku samog sultana.'}],
+ 42:[{k:'sanac',n:'Šanac na Mišaru',t:'Mišar kod Šapca, 1806. Karađorđe je čekao u šancu, a konjica Luke Lazarevića udarila je iz šume.'},{k:'logor',s:'tur',t:'Turski logor Kulin-kapetana. Posle Mišara ostao je prazan.'}],
+ 43:[{k:'sanac',n:'Deligradski šanac',t:'Deligrad, šanac koji je čuvao put ka Šumadiji od juga. Branjen 1806. i 1809.'}],
+ 44:[{k:'sanac',n:'Šanac na Čegru',t:'Čegar kod Niša, 1809. Kad su Turci provalili u šanac, vojvoda Stevan Sinđelić je pucao u barutanu.'},{k:'barutana',n:'Barutana',t:'Barutana na Čegru. Sinđelić je u eksploziji poveo sa sobom i stotine Turaka.'}],
+ 45:[{k:'grm',n:'Takovski grm',t:'Takovski grm. Ovde je Miloš Obrenović na Cveti 1815. podigao Drugi srpski ustanak.'},{k:'barjak',t:'Miloš drži barjak pred narodom: „Evo mene, evo vas, rat Turcima!”'}],
+ 46:[{k:'sanac',n:'Šanac na Ljubiću',t:'Ljubić kod Čačka, 1815. U ovoj bici je pao turski komandant Imšir-paša.'}],
+ 47:[{k:'reka',n:'Sava',p:.25,t:'Palež, današnji Obrenovac, na Savi. Ustanici su 1815. ovde razbili turski odred.'}],
+ 49:[{k:'sanac',n:'Šanac kod Dublja',t:'Dublje u Mačvi, 1815. Miloš je slomio vojsku iz Bosne.'}],
+ 53:[{k:'cesma',n:'Čukur-česma',t:'Kod Čukur-česme u Beogradu 1862. turski vojnici su ubili srpskog dečaka. Sukob je doveo do bombardovanja grada.'}],
+ 54:[{k:'dunav',n:'Sava i Dunav',t:'Sa Beogradom 1867. Srbija dobija i ostale gradove u kojima su bile turske posade.'},{k:'grad',n:'Beogradski grad',t:'Knez Mihailo je 1867. primio ključeve grada. Turske posade su napustile Srbiju.',tw:5}],
+ 56:[{k:'sanac',n:'Šumatovac',t:'Šumatovac kod Aleksinca, 1876. Srpska posada je odbila turske napade.'},{k:'top',n:'Baterija',t:'Topovi sa okolnih visova branili su šanac.'}],
+ 57:[{k:'sanac',n:'Đunis',t:'Đunis, 1876. Poslednja velika bitka Srpsko-turskog rata.'},{k:'top',n:'Baterija',t:'Srpska poljska artiljerija na Đunisu.'}],
+ 58:[{k:'grad',n:'Pirotska tvrđava',t:'Pirotska tvrđava, Kale. Srpska vojska oslobađa Pirot u decembru 1877.',tw:4}],
+ 59:[{k:'grad',n:'Niška tvrđava',t:'Niš je oslobođen januara 1878.',tw:5},{k:'celekula',n:'Ćele-kula',t:'Ćele-kula. Turci su je 1809. sazidali od lobanja boraca palih na Čegru. Danas je spomenik.'}],
+ 62:[{k:'rov',t:'Kumanovo, 1912. Prva armija se sudarila sa Vardarskom armijom Zeki-paše. Posle dva dana put na jug je bio otvoren.'},{k:'top',n:'Baterija',t:'Srpski topovi Šnajder-Kane.'}],
+ 64:[{k:'rov',t:'Prilep, 1912. Srpska vojska je napredovala po kiši i magli.'}],
+ 65:[{k:'rov',t:'Bitolj, 1912. Posle ove bitke turska vojska napušta Makedoniju.'},{k:'top',n:'Baterija',t:'Artiljerija pod Bitoljem.'}],
+ 66:[{k:'more',n:'Jadransko more',t:'Srpska vojska je izbila na Jadransko more kod Drača u novembru 1912.'}],
+ 67:[{k:'grad',n:'Rozafa',t:'Tvrđava Rozafa nad Skadrom, 1913. Srpske jedinice su pomagale Crnoj Gori u opsadi.',tw:4}],
+ 68:[{k:'rov',t:'Jedrene, 1913. Srpska vojska je pomogla Bugarima da zauzmu grad.'},{k:'top',n:'Opsadni topovi',t:'Teški topovi pod Jedrenom.'}],
+ 69:[{k:'reka',n:'Bregalnica',p:.3,t:'Bregalnica, 1913. Srpska vojska je odbila bugarski napad.'},{k:'rov',t:'Rovovi na brdima iznad Bregalnice.'}]};
+
+function lsCfg(c){return FEAT.hprops&&c&&c.kind==='camp'&&LSET[c.idx]?LSET[c.idx]:null}
+// geometrija
+function lsRiverPts(F){const pts=[],W=G.W,H=G.H,v=F.o!=='h',len=v?H:W,base=(F.p||.3)*(v?W:H);const ph=(G.cfg.seed%97)/15;
+ for(let s=-320;s<=len+320;s+=30){const off=Math.sin(s/260+ph)*46+Math.sin(s/97+ph*2)*12;pts.push(v?{x:base+off,y:s}:{x:s,y:base+off})}return pts}
+function lsNearPts(pts,x,y){let m=1e9;for(const q of pts){const d=Math.hypot(q.x-x,q.y-y);if(d<m)m=d}return m}
+function lsBuild(c){const L=lsCfg(c);G.lset=null;if(!L)return;const W=G.W,H=G.H,cx=G.p.x,cy=G.p.y,out=[];
+ const clr=(fn)=>{G.obst=G.obst.filter(o=>!fn(o.x,o.y,o.r));G.walls=G.walls.filter(w=>!fn(w.x+w.w/2,w.y+w.h/2,Math.max(w.w,w.h)/2))};
+ let CUR=null;const hw=(x,y,w,h)=>{const o={x,y,w,h,kind:'hw'};G.walls.push(o);(CUR.hws=CUR.hws||[]).push(o)};const hm=(x,y,r)=>{const o={x,y,r,kind:'hm',pts:[1,1,1,1,1,1,1,1,1,1],rot:0,seed:1};G.obst.push(o);(CUR.obs=CUR.obs||[]).push(o)};
+ let tSide=0;
+ const special=!['collect','hunt','beacons','survive','mix','boss'].includes(c.type);
+ for(const F0 of L){if(special&&(F0.k==='sanac'||F0.k==='barutana'))continue;const F={...F0};CUR=F;out.push(F);
+  switch(F.k){
+  case'reka':{F.pts=lsRiverPts(F);clr((x,y,r)=>lsNearPts(F.pts,x,y)<r+75);const n=F.pts.length;F.fords=[Math.floor(n*.33),Math.floor(n*.7)].map(i=>F.pts[i]);F.x=F.fords[0].x;F.y=F.fords[0].y;F.R=60;break}
+  case'dunav':case'more':{F.x=W/2;F.y=20;F.R=140;F.edge=1;break}
+  case'grad':{const top=74;F.top=top;F.tw=F.tw||5;F.gates=[W*.3,W*.7];clr((x,y,r)=>y-r<top+60);
+   const step=W/(F.tw);F.towers=[];for(let i=0;i<=F.tw;i++){const tx=clamp(i*step,34,W-34);if(!F.gates.some(g=>Math.abs(g-tx)<110))F.towers.push(tx)}
+   const gw=34;const segs=[[-40,F.gates[0]-gw],[F.gates[0]+gw,F.gates[1]-gw],[F.gates[1]+gw,W+40]];
+   for(const[a,b] of segs)hw(a,-260,b-a,top+260);for(const tx of F.towers)hw(tx-27,top-50,54,58);for(const gx of F.gates)for(const s of[-1,1])hw(gx+s*56-22,top-46,44,52);F.x=W/2;F.y=top;F.R=40;break}
+  case'manastir':{const side=(tSide++)%2?-1:1;F.x=clamp(cx+side*W*.18,190,W-190);F.y=clamp(cy-H*.22,170,H-150);clr((x,y,r)=>Math.abs(x-F.x)<r+150&&Math.abs(y-F.y)<r+110);
+   hw(F.x-62,F.y-34,124,68);hw(F.x+70,F.y+18,28,28);if(F.st==='manasija')for(const[dx,dy]of[[-118,-84],[118,-84],[-118,84],[118,84]])hw(F.x+dx-16,F.y+dy-16,32,32);F.R=80;break}
+  case'logor':{const tur=F.s!=='srb'&&F.s!=='haj';F.x=tur?W*.8:W*.2;F.y=tur?H*.26:H*.76;F.tents=[];const n=F.s==='haj'?1:4;F.round=F.s!=='srb';
+   clr((x,y,r)=>Math.hypot(x-F.x,y-F.y)<r+150);for(let i=0;i<n;i++){const a=i/n*6.283+.4,d=i?92:0,tx=F.x+Math.cos(a)*d,ty=F.y+Math.sin(a)*d*.8,big=i===0;F.tents.push({x:tx,y:ty,big});
+    if(F.round)hm(tx,ty,big?30:23);else{const w=big?58:44,h=big?42:32;hw(tx-w/2,ty-h/2,w,h)}}F.R=50;break}
+  case'polje':{F.cl=[];for(let i=0;i<22;i++)F.cl.push({x:60+rnd()*(W-120),y:60+rnd()*(H-120),s:.8+rnd()*.7});F.x=cx;F.y=cy;F.R=0;break}
+  case'humka':{F.x=W*.62;F.y=H*.42;F.R=40;clr((x,y,r)=>Math.hypot(x-F.x,y-F.y)<r+130);break}
+  case'sanac':{F.x=cx;F.y=cy;F.hw=250;F.hh=185;const T=26,g=60;clr((x,y,r)=>Math.abs(x-cx)<F.hw+r+50&&Math.abs(y-cy)<F.hh+r+50);
+   const x0=cx-F.hw,x1=cx+F.hw,y0=cy-F.hh,y1=cy+F.hh;
+   hw(x0,y0-T/2,F.hw-g,T);hw(cx+g,y0-T/2,F.hw-g,T);hw(x0,y1-T/2,F.hw-g,T);hw(cx+g,y1-T/2,F.hw-g,T);
+   hw(x0-T/2,y0,T,F.hh-g);hw(x0-T/2,cy+g,T,F.hh-g);hw(x1-T/2,y0,T,F.hh-g);hw(x1-T/2,cy+g,T,F.hh-g);F.R=60;F.y=cy-F.hh;break}
+  case'barutana':{F.x=cx+150;F.y=cy-95;hw(F.x-20,F.y-14,40,28);F.R=26;break}
+  case'rov':{F.lines=[H*.24,H*.78].map(y=>{const p=[];for(let x=-40;x<=W+40;x+=46)p.push({x,y:y+((x/46|0)%2?14:-14)});return p});for(const l of F.lines)clr((x,y,r)=>lsNearPts(l,x,y)<r+50);F.x=W*.5;F.y=H*.24;F.R=60;break}
+  case'top':{F.guns=[];const y=H*.2;for(let i=0;i<3;i++){const x=W*(.3+i*.2);F.guns.push({x,y:y+(i%2)*30});clr((ox,oy,r)=>Math.hypot(ox-x,oy-y)<r+60);hm(x,y+(i%2)*30,16)}F.x=W*.5;F.y=y;F.R=30;break}
+  case'grm':{F.x=W*.66;F.y=H*.34;clr((x,y,r)=>Math.hypot(x-F.x,y-F.y)<r+170);hm(F.x,F.y,22);F.R=50;break}
+  case'barjak':{F.x=cx+90;F.y=cy-70;F.R=50;break}
+  case'cesma':{F.x=W*.62;F.y=H*.38;clr((x,y,r)=>Math.hypot(x-F.x,y-F.y)<r+90);hw(F.x-22,F.y-12,44,24);F.R=30;break}
+  case'celekula':{F.x=W*.68;F.y=H*.62;clr((x,y,r)=>Math.hypot(x-F.x,y-F.y)<r+100);hw(F.x-26,F.y-26,52,52);F.R=36;break}
+  case'zbeg':{F.y=H*.8;F.w=[];clr((x,y,r)=>Math.abs(y-F.y)<r+60);for(let i=0;i<5;i++){const x=W*(.14+i*.18);F.w.push({x,y:F.y+(i%2?10:-10)});hw(x-27,F.y+(i%2?10:-10)-14,54,28)}F.x=W*.5;F.R=80;break}
+  case'jaruga':{F.pts=[];for(let i=0;i<=14;i++){const t=i/14;F.pts.push({x:W*.1+t*W*.8,y:H*.2+t*H*.18+Math.sin(t*9)*24})}clr((x,y,r)=>lsNearPts(F.pts,x,y)<r+50);F.x=F.pts[3].x;F.y=F.pts[3].y;F.R=60;break}}}
+ G.lset=out}
+function lsInHw(x,y,m){return G.walls.some(w=>w.kind==='hw'&&x>w.x-m&&x<w.x+w.w+m&&y>w.y-m&&y<w.y+w.h+m)}
+
+// donji sloj (ispod prepreka): reke, polja, zemljani nasipi, rovovi
+function lsAlive(F){return !(F.obs&&F.obs.some(o=>!G.obst.includes(o)))&&!(F.hws&&F.hws.some(o=>!G.walls.includes(o)))}
+function lsGround(f){const S=G.lset;if(!S)return;for(const F of S)if(!lsAlive(F)){F.gone=1;if(F.obs)G.obst=G.obst.filter(o=>!F.obs.includes(o));if(F.hws)G.walls=G.walls.filter(o=>!F.hws.includes(o))}const W=G.W,H=G.H,PD=G.PAD;
+ const line=(pts,w,col)=>{f.strokeStyle=col;f.lineWidth=w;f.lineCap='round';f.lineJoin='round';f.beginPath();pts.forEach((q,i)=>i?f.lineTo(q.x,q.y):f.moveTo(q.x,q.y));f.stroke()};
+ for(const F of S){if(F.gone)continue;switch(F.k){
+ case'reka':{line(F.pts,128,'rgba(92,74,48,.85)');line(F.pts,104,'rgba(120,104,70,.9)');line(F.pts,86,'#2c4a5a');line(F.pts,62,'#35596a');line(F.pts,30,'rgba(80,120,140,.55)');
+  f.strokeStyle='rgba(200,225,235,.35)';f.lineWidth=1.6;for(let i=2;i<F.pts.length-1;i+=2){const q=F.pts[i],v=F.o!=='h';const ox=v?((i*13)%50)-25:0,oy=v?0:((i*13)%50)-25;f.beginPath();f.moveTo(q.x+ox-(v?0:8),q.y+oy-(v?8:0));f.lineTo(q.x+ox+(v?0:8),q.y+oy+(v?8:0));f.stroke()}
+  for(const q of F.fords){f.fillStyle='rgba(150,140,118,.9)';const v=F.o!=='h';for(let k=-4;k<=4;k++){const sx=q.x+(v?k*13:((k*7)%5)),sy=q.y+(v?((k*7)%5):k*13);f.beginPath();f.ellipse(sx,sy,8,6,0,0,7);f.fill()}}
+  f.fillStyle='rgba(60,110,50,.5)';for(let i=1;i<F.pts.length;i+=3){const q=F.pts[i],v=F.o!=='h';for(const sd of[-1,1]){const bx=q.x+(v?sd*54:0),by=q.y+(v?0:sd*54);f.beginPath();f.ellipse(bx,by,7,3,0,0,7);f.fill()}}break}
+ case'dunav':case'more':{const sea=F.k==='more';const g=f.createLinearGradient(0,-PD,0,10);g.addColorStop(0,sea?'#173a52':'#1f3c4c');g.addColorStop(1,sea?'#2f6a86':'#3a6474');f.fillStyle=g;f.beginPath();f.moveTo(-PD,-PD);f.lineTo(W+PD,-PD);
+  for(let x=W+PD;x>=-PD;x-=40)f.lineTo(x,-8+Math.sin(x/90)*10);f.closePath();f.fill();
+  f.strokeStyle='rgba(190,170,120,.75)';f.lineWidth=16;f.beginPath();for(let x=-PD;x<=W+PD;x+=40){const y=4+Math.sin(x/90)*10;x===-PD?f.moveTo(x,y):f.lineTo(x,y)}f.stroke();
+  f.strokeStyle='rgba(220,235,240,.32)';f.lineWidth=1.6;for(let i=0;i<80;i++){const x=-PD+((i*137)%(W+2*PD)),y=-PD+((i*71)%(PD-20));f.beginPath();f.moveTo(x-12,y);f.quadraticCurveTo(x,y-4,x+12,y);f.stroke()}break}
+ case'grad':{f.fillStyle='rgba(70,62,52,.45)';f.fillRect(-PD,F.top-10,W+2*PD,40);
+  for(const gx of F.gates){f.fillStyle='rgba(120,92,58,.5)';f.fillRect(gx-34,F.top,68,180)}break}
+ case'polje':{for(const q of F.cl){f.save();f.translate(q.x,q.y);f.scale(q.s,q.s);f.fillStyle='rgba(70,110,40,.35)';f.beginPath();f.ellipse(0,0,34,16,0,0,7);f.fill();
+  for(let i=0;i<11;i++){const a=i*2.4,r=4+i*2.6,px=Math.cos(a)*r,py=Math.sin(a)*r*.5;f.fillStyle=i%3?'#a8121a':'#d4202a';f.beginPath();f.arc(px,py,3.6,0,7);f.fill()}f.restore()}break}
+ case'humka':{const RR=120,g=f.createRadialGradient(F.x-30,F.y-30,10,F.x,F.y,RR);g.addColorStop(0,'rgba(150,150,90,.55)');g.addColorStop(.7,'rgba(90,96,52,.35)');g.addColorStop(1,'rgba(40,40,20,0)');f.fillStyle=g;f.beginPath();f.ellipse(F.x,F.y,RR,RR*.78,0,0,7);f.fill();
+  f.strokeStyle='rgba(40,40,20,.25)';f.lineWidth=1.4;for(const k of[.45,.7,.95]){f.beginPath();f.ellipse(F.x,F.y,RR*.8*k,RR*.8*k*.78,0,0,7);f.stroke()}break}
+ case'sanac':{const{x,y}={x:F.x,y:F.y+F.hh};f.strokeStyle='rgba(60,42,24,.55)';f.lineWidth=64;f.strokeRect(x-F.hw,y-F.hh,F.hw*2,F.hh*2);f.strokeStyle='rgba(30,22,14,.5)';f.lineWidth=14;f.strokeRect(x-F.hw-34,y-F.hh-34,F.hw*2+68,F.hh*2+68);break}
+ case'rov':{for(const p of F.lines){line(p,30,'rgba(70,56,36,.8)');line(p,16,'rgba(28,22,14,.9)');f.fillStyle='rgba(170,150,110,.9)';for(let i=0;i<p.length;i++){const q=p[i];f.beginPath();f.ellipse(q.x,q.y-15,9,5,0,0,7);f.fill()}}break}
+ case'zbeg':{line([{x:-40,y:F.y},{x:W+40,y:F.y}],56,'rgba(120,90,56,.55)');line([{x:-40,y:F.y-14},{x:W+40,y:F.y-14}],3,'rgba(60,40,24,.4)');line([{x:-40,y:F.y+14},{x:W+40,y:F.y+14}],3,'rgba(60,40,24,.4)');break}
+ case'jaruga':{line(F.pts,70,'rgba(40,30,18,.45)');line(F.pts,40,'rgba(22,16,10,.6)');line(F.pts,10,'rgba(90,130,150,.35)');break}}}}
+
+// ---- Crtanje odozgo, kao na mapi: krovovi, kule i šatori se vide sa visine, sa kratkom senkom (isti ugao kao stene i drveće) ----
+const TD={
+ c(c,k){const m=c.match(/\d+/g).map(Number);return`rgb(${m.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')})`},
+ // senka: isti oblik pomeren dole desno
+ shR(f,x,y,w,h,o=7){f.fillStyle='rgba(0,0,0,.38)';f.fillRect(x-w/2+o*.6,y-h/2+o,w,h)},
+ shC(f,x,y,r,o=6){f.fillStyle='rgba(0,0,0,.36)';f.beginPath();f.arc(x+o*.6,y+o,r,0,7);f.fill()},
+ // dvoslivni krov, sleme po dužoj strani
+ gable(f,x,y,w,h,col){const hor=w>=h,x0=x-w/2,y0=y-h/2;f.fillStyle=TD.c(col,hor?1.18:1.1);hor?f.fillRect(x0,y0,w,h/2):f.fillRect(x0,y0,w/2,h);f.fillStyle=TD.c(col,hor?.74:.8);hor?f.fillRect(x0,y,w,h/2):f.fillRect(x,y0,w/2,h);
+  f.strokeStyle='rgba(0,0,0,.18)';f.lineWidth=1;if(hor){for(let i=x0+5;i<x0+w;i+=6){f.beginPath();f.moveTo(i,y0);f.lineTo(i,y0+h);f.stroke()}}else{for(let i=y0+5;i<y0+h;i+=6){f.beginPath();f.moveTo(x0,i);f.lineTo(x0+w,i);f.stroke()}}
+  f.strokeStyle=TD.c(col,1.4);f.lineWidth=2;f.beginPath();hor?(f.moveTo(x0+2,y),f.lineTo(x0+w-2,y)):(f.moveTo(x,y0+2),f.lineTo(x,y0+h-2));f.stroke();f.strokeStyle='rgba(0,0,0,.45)';f.lineWidth=1.2;f.strokeRect(x0,y0,w,h)},
+ // četvorovodni (piramidalni) krov
+ pyr(f,x,y,s,col){const h=s/2;const tri=(ax,ay,bx,by,k)=>{f.fillStyle=TD.c(col,k);f.beginPath();f.moveTo(x,y);f.lineTo(ax,ay);f.lineTo(bx,by);f.closePath();f.fill()};
+  tri(x-h,y-h,x+h,y-h,1.25);tri(x-h,y-h,x-h,y+h,1.05);tri(x+h,y-h,x+h,y+h,.82);tri(x-h,y+h,x+h,y+h,.68);f.strokeStyle='rgba(0,0,0,.4)';f.lineWidth=1;f.strokeRect(x-h,y-h,s,s)},
+ // kupola odozgo
+ dome(f,x,y,r,col='rgb(120,128,138)'){f.fillStyle='rgba(60,54,48,1)';f.beginPath();f.arc(x,y,r+3,0,7);f.fill();const g=f.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r);g.addColorStop(0,TD.c(col,1.7));g.addColorStop(.6,col);g.addColorStop(1,TD.c(col,.55));f.fillStyle=g;f.beginPath();f.arc(x,y,r,0,7);f.fill();
+  f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;for(let i=0;i<8;i++){const a=i*Math.PI/4;f.beginPath();f.moveTo(x+Math.cos(a)*r*.2,y+Math.sin(a)*r*.2);f.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);f.stroke()}
+  f.fillStyle='#e8c860';f.fillRect(x-1,y-4,2,8);f.fillRect(x-3,y-1,6,2)},
+ // kula odozgo: zidani obod sa zupcima, unutra pod
+ tower(f,x,y,s,col){TD.shR(f,x,y,s,s,9);f.fillStyle=TD.c(col,1.05);f.fillRect(x-s/2,y-s/2,s,s);const g=f.createLinearGradient(x-s/2,y-s/2,x+s/2,y+s/2);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(0,0,0,.18)');f.fillStyle=g;f.fillRect(x-s/2,y-s/2,s,s);
+  const b=s*.2;f.fillStyle=TD.c(col,.62);f.fillRect(x-s/2+b,y-s/2+b,s-2*b,s-2*b);f.fillStyle='rgba(0,0,0,.2)';f.fillRect(x-s/2+b,y-s/2+b,s-2*b,3);
+  f.fillStyle=TD.c(col,1.3);const n=4,m=s/(n*2);for(let i=0;i<n;i++){const o=-s/2+m*(i*2+.5);f.fillRect(x+o,y-s/2,m,b*.7);f.fillRect(x+o,y+s/2-b*.7,m,b*.7);f.fillRect(x-s/2,y+o,b*.7,m);f.fillRect(x+s/2-b*.7,y+o,b*.7,m)}
+  f.strokeStyle='rgba(0,0,0,.45)';f.lineWidth=1.2;f.strokeRect(x-s/2,y-s/2,s,s)},
+ // okrugli šator odozgo (turski, vizantijski)
+ cone(f,x,y,r,col){TD.shC(f,x,y,r,6);const g=f.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);g.addColorStop(0,TD.c(col,1.15));g.addColorStop(1,TD.c(col,.72));f.fillStyle=g;f.beginPath();f.arc(x,y,r,0,7);f.fill();
+  f.strokeStyle='rgba(0,0,0,.16)';f.lineWidth=1;for(let i=0;i<10;i++){const a=i*Math.PI/5;f.beginPath();f.moveTo(x,y);f.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);f.stroke()}
+  f.strokeStyle='rgba(150,40,30,.75)';f.lineWidth=2.2;f.beginPath();f.arc(x,y,r*.72,0,7);f.stroke();f.strokeStyle='rgba(0,0,0,.4)';f.lineWidth=1.2;f.beginPath();f.arc(x,y,r,0,7);f.stroke();f.fillStyle='#4a3018';f.beginPath();f.arc(x,y,2.5,0,7);f.fill()},
+ // barjak odozgo: motka + platno koje leži na vetru
+ flag(f,x,y,cols,emb){f.fillStyle='rgba(0,0,0,.35)';f.beginPath();f.arc(x+2,y+3,3.5,0,7);f.fill();const W=26,H=16,band=H/cols.length;
+  cols.forEach((c,i)=>{f.fillStyle=c;f.beginPath();for(let s=0;s<=W;s+=3)f.lineTo(x+2+s,y-H/2+i*band+Math.sin(s/6)*1.6);for(let s=W;s>=0;s-=3)f.lineTo(x+2+s,y-H/2+(i+1)*band+Math.sin(s/6)*1.6);f.closePath();f.fill()});
+  f.fillStyle='rgba(0,0,0,.15)';for(let s=6;s<W;s+=10)f.fillRect(x+2+s,y-H/2,3,H);if(emb){f.fillStyle='#f0dca0';f.fillRect(x+12,y-5,2,10);f.fillRect(x+9,y-2,8,2)}
+  f.fillStyle='#d8b050';f.beginPath();f.arc(x,y,2.8,0,7);f.fill()},
+ crown(f,x,y,R){TD.shC(f,x,y,R*.9,R*.14);const bl=[[0,0,.62],[-.42,-.2,.45],[.42,-.18,.45],[-.25,.38,.44],[.3,.36,.42],[0,-.45,.4]];
+  for(const[bx,by,br]of bl){const cx=x+bx*R,cy=y+by*R,r=br*R;const g=f.createRadialGradient(cx-r*.4,cy-r*.45,r*.1,cx,cy,r);g.addColorStop(0,'#6e9a3e');g.addColorStop(.6,'#3a6224');g.addColorStop(1,'#1c3210');f.fillStyle=g;f.beginPath();f.arc(cx,cy,r,0,7);f.fill()}},
+ wheel(f,x,y,w,h){f.fillStyle='#2a1a0e';f.fillRect(x-w/2,y-h/2,w,h);f.fillStyle='rgba(255,255,255,.12)';f.fillRect(x-w/2,y-h/2,w,1.5)}};
+const STONE='rgb(168,160,146)';
+
+function lsTall(){const S=G.lset;if(!S)return;const f=floor.getContext('2d'),PD=G.PAD,fs=G.fs;if(!fs)return;f.save();f.setTransform(fs,0,0,fs,PD*fs,PD*fs);
+ for(const F of S){if(F.gone)continue;switch(F.k){
+ case'grad':{const W=G.W,t=F.top,c=STONE;
+  // grad iza bedema: krovovi kuća
+  const r2=mulberry32(G.cfg.seed+5);if(!S.some(q=>q.k==='dunav'))for(let i=0;i<W/34;i++){const x=r2()*W,y=-60-r2()*200,w=26+r2()*26,h=18+r2()*14;TD.shR(f,x,y,w,h,5);TD.gable(f,x,y,w,h,r2()<.6?'rgb(150,70,48)':'rgb(110,96,80)')}
+  // bedem: šetna staza sa zupcima
+  TD.shR(f,W/2,t-17,W+2*PD,34,8);const g=f.createLinearGradient(0,t-34,0,t);g.addColorStop(0,'rgb(176,168,152)');g.addColorStop(1,'rgb(140,132,118)');f.fillStyle=g;f.fillRect(-PD,t-34,W+2*PD,34);
+  f.fillStyle='rgb(120,114,102)';f.fillRect(-PD,t-26,W+2*PD,14);f.fillStyle='rgb(190,182,166)';for(let x=-PD;x<W+PD;x+=14){f.fillRect(x,t-8,8,8)}
+  f.strokeStyle='rgba(0,0,0,.4)';f.lineWidth=1.2;f.strokeRect(-PD,t-34,W+2*PD,34);
+  for(const gx of F.gates){f.fillStyle='#6a4a2a';f.fillRect(gx-34,t-34,68,34);f.strokeStyle='#3a2414';f.lineWidth=2;for(let k=-30;k<=30;k+=7){f.beginPath();f.moveTo(gx+k,t-34);f.lineTo(gx+k,t);f.stroke()}
+   for(const s of[-1,1])TD.tower(f,gx+s*56,t-20,44,c)}
+  for(const tx of F.towers)TD.tower(f,tx,t-21,54,c);break}
+ case'manastir':{const{x,y}=F,s=F.st;
+  const wall=s==='crveni'?'rgb(176,86,64)':s==='beli'?'rgb(236,230,216)':s==='gracanica'?'rgb(190,146,106)':s==='dečani'?'rgb(222,206,174)':'rgb(204,184,150)';
+  // porta: niski zid oko crkve sa kapijom
+  f.strokeStyle='rgba(0,0,0,.3)';f.lineWidth=12;f.strokeRect(x-118+3,y-84+4,236,168);f.strokeStyle=s==='manasija'?'rgb(140,132,118)':'rgb(176,168,152)';f.lineWidth=9;f.strokeRect(x-118,y-84,236,168);
+  f.fillStyle='#6a5a40';f.fillRect(x-14,y+78,28,12);
+  f.fillStyle='rgba(120,100,70,.35)';f.fillRect(x-10,y+34,20,46);
+  if(s==='manasija')for(const[dx,dy]of[[-118,-84],[118,-84],[-118,84],[118,84]])TD.tower(f,x+dx,y+dy,32,'rgb(140,132,118)');
+  // crkva: brod sa dvoslivnim krovom, apsida, kupola u sredini
+  TD.shR(f,x,y,124,68,9);TD.shC(f,x-62,y,22,9);
+  f.fillStyle=wall;f.beginPath();f.arc(x-62,y,22,Math.PI/2,Math.PI*1.5);f.fill();f.strokeStyle='rgba(0,0,0,.4)';f.lineWidth=1.2;f.stroke();
+  f.fillStyle=wall;f.fillRect(x-62,y-34,124,68);
+  if(s==='dečani'){f.fillStyle='rgba(150,80,72,.6)';for(let i=0;i<7;i++)f.fillRect(x-62+i*18,y-34,6,68)}
+  TD.gable(f,x+4,y,108,56,s==='crveni'?'rgb(150,86,60)':'rgb(132,104,84)');
+  TD.gable(f,x,y,40,64,s==='crveni'?'rgb(150,86,60)':'rgb(132,104,84)');
+  if(s==='gracanica'){for(const[dx,dy]of[[-26,-18],[26,-18],[-26,18],[26,18]])TD.dome(f,x+dx,y+dy,9);TD.dome(f,x,y,16)}else{TD.dome(f,x,y,18);if(s!=='beli')TD.dome(f,x+36,y,10)}
+  // zvonik
+  TD.shR(f,x+84,y+32,28,28,10);TD.pyr(f,x+84,y+32,28,'rgb(120,80,56)');f.fillStyle='#e8c860';f.fillRect(x+83,y+28,2,8);break}
+ case'logor':{for(const T of F.tents){const{x,y}=T,col=F.s==='tur'?'rgb(232,222,198)':F.s==='viz'?'rgb(168,64,42)':F.s==='bug'?'rgb(122,90,58)':F.s==='haj'?'rgb(106,90,64)':'rgb(192,50,40)';
+   if(F.round)TD.cone(f,x,y,T.big?30:23,col);else{const w=T.big?58:44,h=T.big?42:32;TD.shR(f,x,y,w,h,7);TD.gable(f,x,y,w,h,col);f.fillStyle='#1c120c';f.fillRect(x-w/2-1,y-4,4,8)}
+   if(T.big)TD.flag(f,x+(F.round?0:-6),y-(F.round?36:30),F.s==='tur'?['#a81c20']:F.s==='viz'?['#d8a83a']:F.s==='srb'?['#b3261b']:['#6a2a2a'],F.s==='srb')}
+  if(F.s==='haj'){const x=F.x+46,y=F.y+10;f.fillStyle='rgba(40,30,20,.7)';f.beginPath();f.arc(x,y,10,0,7);f.fill();const g=f.createRadialGradient(x,y,1,x,y,14);g.addColorStop(0,'rgba(255,230,140,.95)');g.addColorStop(.5,'rgba(255,120,30,.7)');g.addColorStop(1,'rgba(255,80,20,0)');f.fillStyle=g;f.beginPath();f.arc(x,y,14,0,7);f.fill()}break}
+ case'humka':{const{x,y}=F;TD.flag(f,x,y-6,['#b3261b'],1);TD.shR(f,x-26,y+8,8,22,4);f.fillStyle=STONE;f.fillRect(x-30,y-4,8,24);f.fillRect(x-36,y+2,20,7);break}
+ case'sanac':{const cx=F.x,cy=F.y+F.hh,x0=cx-F.hw,x1=cx+F.hw,y0=cy-F.hh,y1=cy+F.hh,g=60;
+  const pal=(ax,ay,bx,by)=>{const n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/9));f.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<=n;i++){const px=ax+(bx-ax)*i/n,py=ay+(by-ay)*i/n;f.beginPath();f.arc(px+3,py+4,4.6,0,7);f.fill()}
+   for(let i=0;i<=n;i++){const px=ax+(bx-ax)*i/n,py=ay+(by-ay)*i/n,gr=f.createRadialGradient(px-1.5,py-1.5,.5,px,py,4.6);gr.addColorStop(0,'#c09060');gr.addColorStop(.5,'#8a6238');gr.addColorStop(1,'#4a3018');f.fillStyle=gr;f.beginPath();f.arc(px,py,4.6,0,7);f.fill();f.strokeStyle='rgba(60,36,16,.6)';f.lineWidth=.8;f.beginPath();f.arc(px,py,2.4,0,7);f.stroke()}};
+  for(const[a,b,c,d] of[[x0,y0,cx-g,y0],[cx+g,y0,x1,y0],[x0,y0,x0,cy-g],[x0,cy+g,x0,y1],[x1,y0,x1,cy-g],[x1,cy+g,x1,y1],[x0,y1,cx-g,y1],[cx+g,y1,x1,y1]])pal(a,b,c,d);break}
+ case'barutana':{const{x,y}=F;TD.shR(f,x,y,40,28,7);f.fillStyle='rgb(130,124,112)';f.fillRect(x-20,y-14,40,28);TD.gable(f,x,y,36,24,'rgb(110,84,60)');
+  for(const dx of[-30,28]){const bx=x+dx;TD.shC(f,bx,y+8,7,4);const g=f.createRadialGradient(bx-2,y+6,1,bx,y+8,7);g.addColorStop(0,'#b07a44');g.addColorStop(1,'#4a2a12');f.fillStyle=g;f.beginPath();f.arc(bx,y+8,7,0,7);f.fill();f.strokeStyle='#2a1a10';f.lineWidth=1.2;f.beginPath();f.arc(bx,y+8,4.5,0,7);f.stroke()}break}
+ case'top':{for(const q of F.guns){const{x,y}=q;f.fillStyle='rgba(150,130,96,.85)';f.beginPath();f.arc(x,y+4,24,Math.PI*.15,Math.PI*.85);f.lineWidth=7;f.strokeStyle='rgba(170,150,110,.9)';f.stroke();
+   f.save();f.translate(x,y);f.rotate(-Math.PI/2+.15);f.fillStyle='rgba(0,0,0,.35)';f.fillRect(-4+3,-6+4,30,12);f.fillStyle='#5a4028';f.fillRect(-14,-5,20,10);
+   const bg=f.createLinearGradient(0,-4,0,4);bg.addColorStop(0,'#9aa088');bg.addColorStop(.45,'#4a5040');bg.addColorStop(1,'#1e2218');f.fillStyle=bg;f.fillRect(0,-4,28,8);f.fillStyle='#111';f.beginPath();f.arc(28,0,2.4,0,7);f.fill();
+   TD.wheel(f,-2,-9,14,4);TD.wheel(f,-2,9,14,4);f.restore()}break}
+ case'grm':{const{x,y}=F;TD.crown(f,x,y,78);break}
+ case'barjak':TD.flag(f,F.x,F.y,['#b3261b'],1);break;
+ case'cesma':{const{x,y}=F;if(F.kr){TD.shR(f,x,y,12,20,4);f.fillStyle='rgb(164,156,140)';f.fillRect(x-6,y-10,12,20);f.strokeStyle='rgba(60,40,30,.6)';f.lineWidth=1.4;f.beginPath();f.moveTo(x,y-7);f.lineTo(x,y+6);f.moveTo(x-4,y-2);f.lineTo(x+4,y-2);f.stroke();break}
+  TD.shR(f,x,y-6,44,12,5);f.fillStyle='rgb(176,168,152)';f.fillRect(x-22,y-12,44,12);f.fillStyle='rgba(0,0,0,.25)';f.fillRect(x-22,y-2,44,2);
+  f.fillStyle='rgb(150,142,128)';f.fillRect(x-20,y,40,14);const wg=f.createLinearGradient(0,y,0,y+12);wg.addColorStop(0,'#6a98b8');wg.addColorStop(1,'#2c4a62');f.fillStyle=wg;f.fillRect(x-17,y+2,34,10);f.fillStyle='rgba(255,255,255,.35)';f.fillRect(x-12,y+4,10,1.5);
+  f.strokeStyle='rgba(190,225,245,.9)';f.lineWidth=2;f.beginPath();f.moveTo(x,y-1);f.lineTo(x,y+6);f.stroke();break}
+ case'celekula':{const{x,y}=F;TD.shR(f,x,y,52,52,10);TD.pyr(f,x,y,52,'rgb(150,70,50)');f.fillStyle='#e8c860';f.fillRect(x-1,y-5,2,10);f.fillRect(x-4,y-2,8,2);break}
+ case'zbeg':{for(const q of F.w){const{x,y}=q;TD.shR(f,x,y,54,28,7);TD.wheel(f,x-16,y-15,12,4);TD.wheel(f,x+16,y-15,12,4);TD.wheel(f,x-16,y+15,12,4);TD.wheel(f,x+16,y+15,12,4);
+   f.fillStyle='#6a4a2a';f.fillRect(x-27,y-12,54,24);const cg=f.createLinearGradient(0,y-12,0,y+12);cg.addColorStop(0,'#f2e8d2');cg.addColorStop(.5,'#d8ccb0');cg.addColorStop(1,'#a89a7c');f.fillStyle=cg;f.fillRect(x-20,y-12,40,24);
+   f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;for(let i=-14;i<=14;i+=7){f.beginPath();f.moveTo(x+i,y-12);f.lineTo(x+i,y+12);f.stroke()}f.fillStyle='#4a3018';f.fillRect(x+27,y-1.5,16,3)}break}}}
+ f.restore()}
+
+// istorijski predmeti iz g7f, odozgo u razmeri mape
+function hpDraw(){const f=floor.getContext('2d'),PD=G.PAD,fs=G.fs;if(!fs||!G.hprops)return;f.save();f.setTransform(fs,0,0,fs,PD*fs,PD*fs);
+ for(const o of G.hprops){const{x,y}=o,s=o.s;f.save();f.translate(x,y);f.scale(s,s);f.translate(-x,-y);
+  switch(o.k){
+  case'krst':TD.shR(f,x,y,8,26,4);TD.shR(f,x,y-5,22,7,4);f.fillStyle='rgb(176,168,154)';f.fillRect(x-4,y-13,8,26);f.fillRect(x-11,y-8,22,7);f.strokeStyle='rgba(0,0,0,.35)';f.lineWidth=1;f.strokeRect(x-4,y-13,8,26);break;
+  case'krajputas':TD.shR(f,x,y,16,10,5);f.fillStyle='rgb(156,148,134)';f.fillRect(x-8,y-5,16,10);f.fillStyle='rgb(176,168,152)';f.fillRect(x-8,y-5,16,3);f.strokeStyle='rgba(60,40,30,.6)';f.lineWidth=1;f.beginPath();f.moveTo(x,y-3);f.lineTo(x,y+4);f.moveTo(x-3,y);f.lineTo(x+3,y);f.stroke();break;
+  case'crkva':{TD.shR(f,x,y,70,40,6);f.strokeStyle='rgb(140,132,118)';f.lineWidth=7;f.strokeRect(x-32,y-17,64,34);f.fillStyle='rgba(90,80,60,.6)';f.fillRect(x-28,y-13,56,26);f.fillStyle='rgb(150,142,128)';for(const[a,b]of[[-20,-6],[6,4],[14,-8]])f.fillRect(x+a,y+b,8,6);
+   f.fillStyle='rgba(60,96,40,.7)';for(let i=0;i<5;i++){f.beginPath();f.arc(x-22+i*11,y+(i%2?6:-4),4,0,7);f.fill()}break}
+  case'bozur':for(let i=0;i<9;i++){const a=i*2.4,r=5+i*1.8,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.7;const g=f.createRadialGradient(px-1,py-1,.5,px,py,3.6);g.addColorStop(0,'#ff5a5a');g.addColorStop(1,'#8a0c12');f.fillStyle=g;f.beginPath();f.arc(px,py,3.6,0,7);f.fill();f.fillStyle='rgba(255,220,120,.85)';f.beginPath();f.arc(px,py,1,0,7);f.fill()}break;
+  case'barjak':TD.flag(f,x,y,['#b3261b'],1);break;
+  case'trobojka':TD.flag(f,x,y,['#c9302c','#2a4a8a','#f4f0e6']);break;
+  case'kula':TD.tower(f,x,y,40,'rgb(150,142,128)');break;
+  case'cesma':TD.shR(f,x,y-4,30,10,4);f.fillStyle='rgb(176,168,152)';f.fillRect(x-15,y-9,30,10);f.fillStyle='rgb(150,142,128)';f.fillRect(x-14,y+1,28,10);{const wg=f.createLinearGradient(0,y+1,0,y+10);wg.addColorStop(0,'#6a98b8');wg.addColorStop(1,'#2c4a62');f.fillStyle=wg;f.fillRect(x-11,y+3,22,6)}break;
+  case'vatra':{f.fillStyle='rgba(30,20,15,.55)';f.beginPath();f.arc(x,y,12,0,7);f.fill();for(let i=0;i<8;i++){const a=i*.8,sx=x+Math.cos(a)*14,sy=y+Math.sin(a)*14,g=f.createRadialGradient(sx-1,sy-1,.5,sx,sy,3.4);g.addColorStop(0,'#bdb8ae');g.addColorStop(1,'#5a5650');f.fillStyle=g;f.beginPath();f.arc(sx,sy,3.4,0,7);f.fill()}
+   f.lineCap='round';for(let i=0;i<4;i++){const a=i*.8;f.strokeStyle=i%2?'#4a3020':'#2a1a10';f.lineWidth=3.4;f.beginPath();f.moveTo(x+Math.cos(a)*9,y+Math.sin(a)*9);f.lineTo(x-Math.cos(a)*9,y-Math.sin(a)*9);f.stroke()}break}
+  case'sljiva':TD.crown(f,x,y,24);f.fillStyle='#3a2a6a';for(let i=0;i<8;i++){f.beginPath();f.arc(x-10+((i*7)%20),y-8+((i*5)%16),2,0,7);f.fill()}break;
+  case'trestop':case'top':{const wood=o.k==='trestop';f.save();f.translate(x,y);f.rotate(-.5);f.fillStyle='rgba(0,0,0,.35)';f.fillRect(-12,-3,34,12);const bg=f.createLinearGradient(0,-4,0,4);if(wood){bg.addColorStop(0,'#b0663a');bg.addColorStop(1,'#4a200e')}else{bg.addColorStop(0,'#8a907a');bg.addColorStop(1,'#1e2218')}
+   f.fillStyle='#5a4028';f.fillRect(-14,-5,16,10);f.fillStyle=bg;f.fillRect(-4,-4,26,8);if(wood){f.fillStyle='#2a2a2a';for(const xx of[0,8,16])f.fillRect(xx,-4.5,2,9)}TD.wheel(f,-6,-8,12,3.5);TD.wheel(f,-6,8,12,3.5);f.restore();break}
+  case'sanac':case'rov':{const L=o.k==='rov'?110:84;const g=f.createLinearGradient(0,y-9,0,y+9);g.addColorStop(0,'rgba(140,108,70,.9)');g.addColorStop(1,'rgba(60,44,28,.9)');f.fillStyle=g;f.beginPath();f.ellipse(x,y,L/2,9,0,0,7);f.fill();f.fillStyle='rgba(0,0,0,.45)';f.beginPath();f.ellipse(x,y+1,L/2-6,3.5,0,0,7);f.fill();
+   for(let i=-L/2+6;i<L/2-4;i+=8){if(o.k==='sanac'){f.fillStyle='#7a5430';f.beginPath();f.arc(x+i,y-7,3.2,0,7);f.fill()}else{f.fillStyle='#c0ac84';f.beginPath();f.ellipse(x+i,y-7,4.4,3,0,0,7);f.fill()}}break}
+  case'karaula':TD.shR(f,x,y,40,40,10);f.fillStyle='#4a3018';for(const[dx,dy]of[[-16,-16],[16,-16],[-16,16],[16,16]])f.fillRect(x+dx-2.5,y+dy-2.5,5,5);TD.pyr(f,x,y,36,'rgb(110,46,30)');break}
+  f.restore()}
+ f.restore()}
+
+{const _gm=genMap;genMap=function(c){const r=_gm.apply(this,arguments);try{lsBuild(c)}catch(e){console.warn(e);G.lset=null}return r}}
+{const _dp=drawPaths;drawPaths=function(f,reg){if(G&&G.lset){try{for(const F of G.lset)if(F.k==='reka')G.decor=G.decor.filter(d=>lsNearPts(F.pts,d.x,d.y)>70);lsGround(f)}catch(e){console.warn(e)}}return _dp.apply(this,arguments)}}
+{const _dw=drawWall;drawWall=function(f,w,reg){if(w.kind==='hw')return;return _dw.apply(this,arguments)}}
+{const _do=drawObst;drawObst=function(f,o,reg){if(o.kind==='hm')return;return _do.apply(this,arguments)}}
+{const _mf=makeFloor;makeFloor=function(){const r=_mf.apply(this,arguments);try{if(G&&G.lset)lsTall()}catch(e){console.warn(e)}return r}}
+{const _fp=freePos;freePos=function(minP,margin,tries){let q;for(let i=0;i<20;i++){q=_fp.apply(this,arguments);if(!G||!G.lset||!lsInHw(q.x,q.y,40))return q}return q}}
+{const _hp=hpPlace;hpPlace=function(){const r=_hp.apply(this,arguments);try{if(G.hprops)G.hprops.forEach(o=>o.seen=1);if(G.lset&&G.hprops)G.hprops=G.hprops.filter(o=>!G.lset.some(F=>F.R&&Math.hypot(o.x-F.x,o.y-F.y)<F.R+140)&&!G.lset.some(F=>F.k==='reka'&&lsNearPts(F.pts,o.x,o.y)<90))}catch(e){}return r}}
+// ---- Znamenitosti: dok igraš nema teksta. Kad staneš kraj predmeta (i nema neprijatelja blizu), igra se pauzira i otvara se kartica sa objašnjenjem ----
+{const css=document.createElement('style');css.textContent=`
+#lsCard{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(6,4,2,.55);padding:16px;pointer-events:auto}
+#lsCard.on{display:flex}
+#lsCard .lsb{max-width:420px;width:100%;max-height:calc(100% - 20px);overflow:auto;background:linear-gradient(#2a1e14,#1a120c);border:2px solid #9a7038;border-radius:14px;box-shadow:0 0 0 2px #000,0 18px 40px rgba(0,0,0,.6);padding:16px 18px 14px;color:#f2e6cc;font-family:inherit}
+#lsCard .lsk{font:700 10.5px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#d8b06a}
+#lsCard h3{margin:4px 0 2px;font:800 21px Cinzel,serif;color:#fff3dc}
+#lsCard .lse{font-size:12px;color:#b8a888;margin-bottom:10px}
+#lsCard p{margin:0 0 12px;font-size:15px;line-height:1.5}
+#lsCard button{width:100%;padding:11px;border-radius:10px;border:0;background:linear-gradient(#b8862e,#7a5418);color:#fff6e0;font:800 14px Cinzel,serif;letter-spacing:.06em;box-shadow:0 0 0 2px #000}
+@media (max-height:430px){#lsCard .lsb{padding:10px 14px}#lsCard h3{font-size:18px}#lsCard p{font-size:14px;margin-bottom:8px}#lsCard button{padding:8px}}`;document.head.appendChild(css);
+ const d=document.createElement('div');d.id='lsCard';d.innerHTML='<div class="lsb"><div class="lsk">Znamenito mesto</div><h3></h3><div class="lse"></div><p></p><button>Nastavi bitku</button></div>';document.body.appendChild(d);
+ const close=()=>{if(!d.classList.contains('on'))return;d.classList.remove('on');if(G&&state==='pause'){state='play';last=performance.now();try{joyIdle()}catch(e){}}};
+ d.querySelector('button').addEventListener('click',e=>{e.stopPropagation();close()});d.addEventListener('pointerdown',e=>{if(e.target===d)close()});
+ addEventListener('keydown',e=>{if(d.classList.contains('on')&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();close()}},true);
+ window.lsOpen=(P)=>{if(!G||state!=='play')return;state='pause';try{atkHeld=false;joy.on=false;joy.x=joy.y=0;joyEl.style.display='none'}catch(e){}
+  d.querySelector('h3').textContent=P.n;const c=G.cfg,era=REGIONS[c.reg]?REGIONS[c.reg].era:'';d.querySelector('.lse').textContent=(c.kind==='camp'?LNAMES[c.idx]+' · ':'')+era;d.querySelector('p').textContent=P.t;d.classList.add('on');try{play('ui',.5)}catch(e){}}}
+// sve tačke koje mogu da se pročitaju: (udaljenost od junaka, mesto ikonice)
+function lsPois(){const p=G.p,out=[];
+ if(G.hprops)for(const o of G.hprops){const P=HPROP[o.k];if(!P)continue;out.push({id:'h'+(o.x|0)+'_'+(o.y|0),o,n:P.n,t:P.t,d:Math.hypot(o.x-p.x,o.y-p.y)-34*o.s,ax:o.x,ay:o.y-70*o.s})}
+ if(G.lset)for(const F of G.lset){if(!F.t||F.gone)continue;let d,ax,ay;const near=(pts)=>{let m=1e9,b=pts[0];for(const q of pts){const v=Math.hypot(q.x-p.x,q.y-p.y);if(v<m){m=v;b=q}}return[m,b]};
+  if(F.k==='reka'){const[m,b]=near(F.pts);d=m-58;ax=b.x;ay=b.y-30}
+  else if(F.k==='rov'){let best=[1e9,null];for(const l of F.lines){const r=near(l);if(r[0]<best[0])best=r}d=best[0]-28;ax=best[1].x;ay=best[1].y-40}
+  else if(F.k==='polje'){const[m,b]=near(F.cl);d=m-30;ax=b.x;ay=b.y-30}
+  else if(F.k==='zbeg'){const[m,b]=near(F.w);d=m-60;ax=b.x;ay=b.y-90}
+  else if(F.k==='top'){const[m,b]=near(F.guns);d=m-60;ax=b.x;ay=b.y-60}
+  else if(F.k==='jaruga'){const[m,b]=near(F.pts);d=m-46;ax=b.x;ay=b.y-30}
+  else if(F.edge){d=p.y-46;ax=p.x;ay=-30}
+  else if(F.k==='grad'){d=p.y-F.top-44;ax=clamp(p.x,60,G.W-60);ay=F.top+24}
+  else if(F.k==='logor'){const[m,b]=near(F.tents);d=m-(b.big?80:66);ax=b.x;ay=b.y-40}
+  else if(F.k==='sanac'){const cx=F.x,cy=F.y+F.hh,dx=Math.abs(p.x-cx)-F.hw,dy=Math.abs(p.y-cy)-F.hh;d=Math.max(Math.abs(Math.max(dx,dy)),0)-40;ax=clamp(p.x,cx-F.hw,cx+F.hw);ay=(Math.abs(dy)<Math.abs(dx)?(p.y<cy?cy-F.hh:cy+F.hh):clamp(p.y,cy-F.hh,cy+F.hh))-50}
+  else{d=Math.hypot(F.x-p.x,F.y-p.y)-F.R-24;ax=F.x;ay=F.y-30}
+  out.push({id:'f'+F.k+(F.n||''),F,n:F.n||({logor:'Logor',polje:'Polje božura',rov:'Rovovi',barjak:'Barjak',zbeg:'Zbeg',top:'Topovi'}[F.k]||'Znamenito mesto'),t:F.t,d,ax,ay})}
+ return out}
+{let acc=0,lx=0,ly=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(!G||state!=='play'||G.spect||(!G.lset&&!(G.hprops&&G.hprops.length))){if(G)G.lsHint=null;return r}
+ const p=G.p;const mv=Math.hypot(p.x-lx,p.y-ly);lx=p.x;ly=p.y;G.lsStill=mv<1.2?(G.lsStill||0)+dt:0;acc+=dt;
+ if(acc>=.1){acc=0;G.lsRead=G.lsRead||{};const ps=lsPois().filter(q=>q.d<0&&!G.lsRead[q.id]).sort((a,b)=>a.d-b.d);G.lsHint=ps[0]||null;
+  if(G.lsHint)G.lsSafe=!G.enemies.some(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<300)}
+ const H=G.lsHint;if(H&&G.lsSafe&&G.lsStill>1.1){G.lsRead[H.id]=1;G.lsHint=null;G.lsStill=0;lsOpen(H)}}catch(e){}return r}}
+// mala zlatna ikonica iznad mesta; prsten se puni dok stojiš
+{const _rg=renderGame;renderGame=function(t){const r=_rg.apply(this,arguments);try{const H=G&&G.lsHint;if(H&&G._v&&state==='play'){const v=G._v,KZ=scale*dpr*v.Z;ctx.setTransform(KZ,0,0,KZ,-v.camX*KZ,-v.camY*KZ);
+ const x=H.ax,y=H.ay+Math.sin(performance.now()/260)*3,R0=13;ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(x,y+2,R0+3,0,7);ctx.fill();
+ const g=ctx.createRadialGradient(x-4,y-5,1,x,y,R0);g.addColorStop(0,'#fff0b8');g.addColorStop(.6,'#d8a640');g.addColorStop(1,'#8a5a18');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R0,0,7);ctx.fill();
+ ctx.fillStyle='#3a2410';ctx.font='800 16px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('i',x,y+1);
+ if(G.lsSafe&&G.lsStill>0){ctx.strokeStyle='#fff3dc';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,R0+5,-Math.PI/2,-Math.PI/2+Math.min(1,G.lsStill/1.1)*6.283);ctx.stroke()}
+ ctx.setTransform(1,0,0,1,0,0)}}catch(e){}return r}}
+
+// ---- Mačevanje: Udar ide na mesto velikog dugmeta za moć (gde je palac), a moć prelazi na mesto Udara ----
+function macSwap(){const u=$('#udarBtn'),a=$('#abBtn');if(!u||!a)return;const props=['left','top','right','bottom','width','height'];for(const el of[u,a])for(const k of props)el.style.removeProperty(k);
+ if(!document.body.classList.contains('playing')||document.body.classList.contains('spect'))return;
+ const U=u.getBoundingClientRect(),A=a.getBoundingClientRect();if(!U.width||!A.width)return;const P=u.offsetParent?u.offsetParent.getBoundingClientRect():{left:0,top:0},Q=a.offsetParent?a.offsetParent.getBoundingClientRect():{left:0,top:0};
+ const su=Math.round(A.width),sa=Math.round(Math.max(U.width,58));const set=(el,cx,cy,s,o)=>{el.style.setProperty('right','auto','important');el.style.setProperty('bottom','auto','important');el.style.setProperty('left',Math.round(cx-s/2-o.left)+'px','important');el.style.setProperty('top',Math.round(cy-s/2-o.top)+'px','important');el.style.setProperty('width',s+'px','important');el.style.setProperty('height',s+'px','important')};
+ let s2=su,ucx=A.left+A.width/2,ucy=A.top+A.height/2;const mi=$('#mini');if(mi){const M=mi.getBoundingClientRect();if(M.width&&M.left<A.right&&M.right>A.left&&M.bottom>A.top-4){s2=Math.max(58,Math.min(su,Math.round(A.bottom-M.bottom-8)));ucx=A.right-s2/2;ucy=A.bottom-s2/2}}
+ set(u,ucx,ucy,s2,P);set(a,U.left+U.width/2,U.top+U.height/2,sa,Q);document.body.classList.add('macsw')}
+{const st=document.createElement('style');st.textContent='body.macsw #udarBtn svg{width:38px!important;height:38px!important}body.macsw #abBtn #abIc{width:30px!important;height:30px!important}body.macsw #abBtn::after{font-size:20px!important}body.macsw #abBtn #abLbl{display:none!important}';document.head.appendChild(st)}
+{const _s=start;start=function(c){const r=_s.apply(this,arguments);setTimeout(macSwap,60);setTimeout(macSwap,600);return r}}
+addEventListener('resize',()=>setTimeout(macSwap,80));addEventListener('orientationchange',()=>setTimeout(macSwap,300));
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

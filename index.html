@@ -1115,12 +1115,12 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1}'>
 <script>
 (()=>{
 'use strict';
 // prekidači delova igre (javna verzija može da isključi delove koji još nisu pušteni)
-const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
+const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let ctx=cv.getContext('2d');const ctxMain=ctx;
 const dark=document.createElement('canvas'),dctx=dark.getContext('2d');
@@ -3760,7 +3760,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796120067';
+const BUILD_ID='1796121880';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5072,7 +5072,7 @@ body.abl #udarBtn{right:auto;left:116px}body.abl #izmBtn{right:auto;left:26px}
  mk('izmBtn','<svg viewBox="0 0 24 24"><path d="M4 12h11M11 6l6 6-6 6" fill="none" stroke="#dce9f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7h4M3 17h4" stroke="#dce9f6" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>','Izmakni');
 }
 // stanje
-function macInit(){if(!G)return;G.sta=100;G.staT=0;G.comboN=0;G.comboT=0;G.blockOn=false;G.counterT=0;G.macHits=0}
+function macInit(){if(!G)return;G.staM=Math.round(100+((G.hero&&save.heroes[G.hero.id]&&save.heroes[G.hero.id].lvl)||1)*1.5);G.sta=G.staM;G.staT=0;G.comboN=0;G.comboT=0;G.blockOn=false;G.counterT=0;G.macHits=0}
 {const _s=start;start=function(c){const r=_s.apply(this,arguments);try{macInit()}catch(e){}return r}}
 // dugme Udar: kratak dodir = jak udarac, držanje = blok
 {let downT=0,held=false,hTimer=0;const b=$('#udarBtn');
@@ -5086,8 +5086,8 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='k'&&G)G.blockOn
 // najbliža meta ispred
 function macTarget(rng){const p=G.p;let best=null,bd=1e9;for(const e of G.enemies){if(e.hp<=0||e.born>.5||e.ally)continue;const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<rng&&d<bd&&!losBlocked(p.x,p.y,e.x,e.y)){bd=d;best=e}}return best}
 function heavyStrike(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p,st=G.st;
- const third=G.comboT>0&&G.comboN>=2,cost=third?24:18;if(G.sta<cost){floatTxt(p.x,p.y-54,'umoran','#cfd6e0');return}
- G.sta-=cost;G.staT=.7;G.comboN=third?0:(G.comboT>0?G.comboN+1:1);G.comboT=.75;
+ const third=G.comboT>0&&G.comboN>=2,tired=G.hp<G.maxhp*.4,cost=tired?(third?24:18):0;if(cost&&G.sta<cost){floatTxt(p.x,p.y-54,'umoran','#cfd6e0');return}
+ if(cost){G.sta-=cost;G.staT=.7}G.comboN=third?0:(G.comboT>0?G.comboN+1:1);G.comboT=.75;
  const rng=st.range+(third?26:14);const tg=macTarget(rng+40);let a=tg?Math.atan2(tg.y-p.y,tg.x-p.x):Math.atan2(p.fy||0,p.fx||1);
  if(Math.abs(Math.cos(a))>.2)p.face=Math.cos(a)>0?1:-1;p.aimx=Math.cos(a);p.aimy=Math.sin(a);p.aimT=.5;
  p.atkAn=.34;p.atkD=.34;p.atkT=Math.max(p.atkT,.32);
@@ -5100,8 +5100,8 @@ function heavyStrike(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G
  for(const s of G.structs)if(s.hp>0&&Math.hypot(s.x-p.x,s.y-p.y)-s.r<rng)dmgStruct(s,st.dmg*mul);
  G._pd=0;if(n){G.macHits++;G.shake=Math.max(G.shake||0,third?8:5)}
  if(third)floatTxt(p.x,p.y-64,'Vihor!','#ffd27a',true)}
-function dodge(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p;if(G.sta<22||p.dashT>0){if(G.sta<22)floatTxt(p.x,p.y-54,'umoran','#cfd6e0');return}
- G.sta-=22;G.staT=.6;G.blockOn=false;
+function dodge(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p;if(G.sta<12||p.dashT>0){if(G.sta<12)floatTxt(p.x,p.y-54,'umoran','#cfd6e0');return}
+ G.sta-=12;G.staT=.4;G.blockOn=false;
  let vx=0,vy=0;if(typeof joy!=='undefined'&&joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y)||1;vx=joy.x/m;vy=joy.y/m}else{vx=p.fx||1;vy=p.fy||0;const m=Math.hypot(vx,vy)||1;vx/=m;vy/=m}
  // savršeno izmicanje: neko baš zamahuje na junaka
  let perfect=false;for(const e of G.enemies){if(e.hp>0&&e.wind>0&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+e.r+60){perfect=true;break}}
@@ -5109,7 +5109,7 @@ function dodge(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p;if(
  p.dashT=.2;p.dvx=vx*640;p.dvy=vy*640;p.inv=Math.max(p.inv||0,.32);sfx.dash&&sfx.dash();burst(p.x,p.y,'#a8c8ea',10,120);
  if(perfect){G.counterT=2;floatTxt(p.x,p.y-66,'Kontra!','#ffe08a',true);sfx.coin&&sfx.coin();G.perfectN=(G.perfectN||0)+1}}
 // obični udarci 30% slabiji, ali kontra duplira svaku štetu junaka
-{const _a=autoAttack;autoAttack=function(dt){if(!G||!MAC.on||G.spect)return _a.apply(this,arguments);if(G.blockOn){G.p.atkT=Math.max(G.p.atkT,.1);return}const st=G.st,d0=st.dmg;st.dmg=d0*.7;G._pd=1;try{return _a.apply(this,arguments)}finally{st.dmg=d0;G._pd=0}}}
+{const _a=autoAttack;autoAttack=function(dt){if(!G||!MAC.on||G.spect)return _a.apply(this,arguments);if(G.blockOn){G.p.atkT=Math.max(G.p.atkT,.1);return}const st=G.st,d0=st.dmg;st.dmg=d0*.4;G._pd=1;try{return _a.apply(this,arguments)}finally{st.dmg=d0;G._pd=0}}}
 {const _u=useAbility;useAbility=function(){if(G)G._pd=1;try{return _u.apply(this,arguments)}finally{if(G)G._pd=0}}}
 {const _d=dmgEnemy;dmgEnemy=function(e,d,kx,ky){if(G&&G._pd&&G.counterT>0)d*=2;return _d.call(this,e,d,kx,ky)}}
 // blok: spreda 70% manje štete
@@ -5119,15 +5119,15 @@ function dodge(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p;if(
 // tok vremena: izdržljivost, kombinacija, kontra, sporiji hod u bloku
 {const _u=update;update=function(dt){if(!G||state!=='play'||G.spect)return _u.apply(this,arguments);const p=G.p,x0=p.x,y0=p.y;const r=_u.apply(this,arguments);if(!G||!G.p)return r;
   if(G.blockOn&&p.dashT<=0&&Math.abs(p.kx||0)<60&&Math.abs(p.ky||0)<60){p.x=x0+(p.x-x0)*.45;p.y=y0+(p.y-y0)*.45}
-  G.staT=Math.max(0,(G.staT||0)-dt);if(G.blockOn){G.sta=Math.max(0,G.sta-14*dt);if(G.sta<=0)G.blockOn=false}else if(G.staT<=0)G.sta=Math.min(100,G.sta+26*dt);
+  G.staT=Math.max(0,(G.staT||0)-dt);if(G.blockOn){G.sta=Math.max(0,G.sta-8*dt);if(G.sta<=0)G.blockOn=false}else if(G.staT<=0)G.sta=Math.min(G.staM||100,G.sta+(G.hp<G.maxhp*.4?17:34)*dt);
   G.comboT=Math.max(0,(G.comboT||0)-dt);if(G.comboT<=0)G.comboN=0;G.counterT=Math.max(0,(G.counterT||0)-dt);
-  const ub=$('#udarBtn'),ib=$('#izmBtn');if(ub){ub.classList.toggle('low',G.sta<18)}if(ib)ib.classList.toggle('low',G.sta<22);return r}}
+  const ub=$('#udarBtn'),ib=$('#izmBtn');if(ub){ub.classList.toggle('low',G.hp<G.maxhp*.4&&G.sta<18)}if(ib)ib.classList.toggle('low',G.sta<12);return r}}
 // crtanje: izdržljivost oko junaka, štit u bloku, zlatni sjaj kontre, crveni znak zamaha
 {const _md=modeDraw;modeDraw=function(g,t){const r=_md.apply(this,arguments);if(!G||G.spect||!G.p)return r;const p=G.p;
   for(const e of G.enemies){if(e.hp>0&&e.wind>0&&(e.boss||e.type==='vitez'||e.type==='gutac'||Math.hypot(e.x-p.x,e.y-p.y)<160)){const k=e.boss?1:.7;g.save();g.strokeStyle=`rgba(230,50,40,${.55*k})`;g.lineWidth=e.boss?3:2;g.beginPath();g.ellipse(e.x,e.y+4,e.r+(e.boss?26:12),(e.r+(e.boss?26:12))*.36,0,0,7);g.stroke();
     if(e.boss){g.fillStyle='rgba(230,50,40,.16)';g.fill()}g.restore()}}
-  if(G.sta<99||G.blockOn){g.save();const a0=Math.PI*.15,a1=Math.PI*.85;g.lineWidth=4;g.lineCap='round';g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(p.x,p.y+12,24,9,0,a0,a1);g.stroke();
-   g.strokeStyle=G.sta<22?'#e0705a':'#9fd0ff';g.beginPath();g.ellipse(p.x,p.y+12,24,9,0,a0,a0+(a1-a0)*G.sta/100);g.stroke();g.restore()}
+  if(G.sta<(G.staM||100)-1||G.blockOn){g.save();const a0=Math.PI*.15,a1=Math.PI*.85;g.lineWidth=4;g.lineCap='round';g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(p.x,p.y+12,24,9,0,a0,a1);g.stroke();
+   g.strokeStyle=G.sta<22?'#e0705a':'#9fd0ff';g.beginPath();g.ellipse(p.x,p.y+12,24,9,0,a0,a0+(a1-a0)*G.sta/(G.staM||100));g.stroke();g.restore()}
   if(G.blockOn){g.save();const fx=p.face||1;g.strokeStyle='rgba(210,230,255,.85)';g.lineWidth=3;g.beginPath();g.arc(p.x+fx*6,p.y-16,26,fx>0?-1.1:Math.PI-1.1+0,fx>0?1.1:Math.PI+1.1);g.stroke();g.restore()}
   if(G.counterT>0){g.save();g.strokeStyle=`rgba(255,215,110,${.4+.3*Math.sin(t*14)})`;g.lineWidth=2.5;g.beginPath();g.ellipse(p.x,p.y+12,30,11,0,0,7);g.stroke();g.restore()}
   return r}}
@@ -5652,6 +5652,32 @@ const RES_NM={zar:'Žar',kamen:'Kamen',gvozdje:'Gvožđe'};
 #payR.on{opacity:1;transform:translate(-50%,0)}#payR small{display:block;text-align:center;font:600 11px 'Alegreya Sans',sans-serif;color:#c9b08a;margin-bottom:5px;letter-spacing:.03em}
 #payR div{display:grid;grid-template-columns:20px 1fr auto auto auto;gap:8px;align-items:center;font:700 14px 'Alegreya Sans',sans-serif;padding:2px 0}#payR .ic svg{width:18px;height:18px}
 #payR em{font-style:normal;color:#d8c090}#payR i{font-style:normal;color:#ff8a70}#payR b{color:#9fe08a}`;document.head.appendChild(st)}
+
+// ambulanta: dugme "U ambulantu" ide u svoj red, ne preko dugmeta "Leči"
+{const st=document.createElement('style');st.textContent='.wrow .ambb{grid-row:auto!important;grid-column:1/-1!important;width:100%;min-width:0}';document.head.appendChild(st)}
+
+// ===== vojska troši žar: što su vojnici jači, to više jedu (logika "što si veći, više trošiš") =====
+function armyUpkeep(){if(!FEAT.upkeep||typeof ensureArmy!=='function'||!save.army)return 0;let s=0;for(const u of UNITS){const a=save.army[u.id];if(a&&a.n)s+=a.n*(.06+.012*(a.lvl||1))}return s}
+{const z0=RATE.zar;RATE.zar=b=>{const g=z0(b);return Math.max(g*.25,g-armyUpkeep())}}
+{const _r=renderSheet;renderSheet=function(){const r=_r.apply(this,arguments);try{if(FEAT.upkeep&&(sheetOpen==='junaci'||sheetOpen==='utvrdjenje')){const bar=$('#shBody .mybar');const u=armyUpkeep();if(bar&&u>0&&!bar.querySelector('.upk'))bar.insertAdjacentHTML('beforeend',`<em class="upk">vojska jede ${u.toFixed(1)} žara/min</em>`)}}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent='.mybar .upk{flex-basis:100%;font:italic 600 12px "Alegreya Sans",sans-serif;color:#e8a080}';document.head.appendChild(st)}
+
+// ===== Sledeći korak: igra kaže šta te koči i šta da uradiš (ovo vodi do onog) =====
+function nextGoal(){try{const top=topLevel();if(top>=NL)return null;const c=campCfg(top),h=curHero(),hl=save.heroes[h.id].lvl;
+ const n=typeof gateNeed==='function'?gateNeed(c):0;
+ if(n&&hl<n){const capH=heroCap(h.id),og=save.b.ognjiste||1;
+  if(capH<n){const nx=HEROES.find(x=>heroCap(x.id)>=n);if(nx&&!heroOk(nx)){return heroOpen(nx)?{t:`Regrutuj: ${nx.short||nx.name}`,s:`${REGIONS[c.reg].name} traži junaka ${n}. nivoa, a ${h.short||h.name} ide samo do ${capH}.`,go:()=>{heroTab=nx.id;openSheet('junaci')}}:{t:`Otvori junaka: ${nx.short||nx.name}`,s:`Pređi bitku ${nx.unlock+1}, pa ga regrutuj.`,go:()=>openSheet('pohod')}}
+   if(nx)return{t:`Uzmi junaka: ${nx.short||nx.name}`,s:`${REGIONS[c.reg].name} traži ${n}. nivo.`,go:()=>{heroTab=nx.id;openSheet('junaci')}}}
+  if(og*5<n)return{t:`Dogradi Ognjište na ${Math.ceil(n/5)}`,s:`Junak raste samo do ${og*5}. nivoa dok je Ognjište ${og}. ${REGIONS[c.reg].name} traži ${n}.`,go:()=>openSheet('utvrdjenje')};
+  return{t:`Podigni junaka na ${n}. nivo`,s:`Sada je ${hl}. Ponavljaj ranije bitke za iskustvo.`,go:()=>openSheet('pohod')}}
+ const og=save.b.ognjiste||1;if(hl>=og*5&&og<12){const B=BUILD.find(b=>b.id==='ognjiste'),cst=B.cost(og);return{t:`Dogradi Ognjište na ${og+1}`,s:`Junak je stigao do granice Ognjišta (${og*5}). ${canPay(cst)?'Imaš dovoljno za dogradnju.':'Skupi sirovine za dogradnju.'}`,go:()=>openSheet('utvrdjenje')}}
+ return{t:`Sledeća bitka: ${c.name}`,s:`${REGIONS[c.reg].name}, ${top+1}. bitka.`,go:()=>{openSheet('pohod')}}}catch(e){return null}}
+{const st=document.createElement('style');st.textContent=`#goalChip{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(var(--st,0px) + 118px);z-index:6;max-width:min(64vw,300px);display:none;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:0;border-radius:20px;background:rgba(30,18,10,.88);box-shadow:0 0 0 1.5px #c9a24a,0 4px 12px rgba(0,0,0,.4);color:#ffe7a0;text-align:left;cursor:pointer}
+body.hub #goalChip.on{display:flex}#goalChip i{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#8a1a0c;font:800 14px sans-serif;font-style:normal;color:#fff}
+#goalChip b{display:block;font:800 12.5px 'Alegreya Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goalChip small{display:block;font:500 11px/1.2 'Alegreya Sans',sans-serif;color:#d8c090}
+@media (orientation:landscape) and (max-height:520px){#goalChip{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:calc(80px + env(safe-area-inset-left));max-width:42vw}#goalChip small{display:none}}`;document.head.appendChild(st)}
+{const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{let el=$('#goalChip');if(!el){el=document.createElement('button');el.id='goalChip';document.body.appendChild(el)}
+ const g=save.tribe?nextGoal():null;if(!g){el.classList.remove('on');return r}el.innerHTML=`<i>!</i><span><b>${g.t}</b><small>${g.s}</small></span>`;el.onclick=e=>{e.stopPropagation();g.go()};el.classList.add('on')}catch(e){}return r}}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

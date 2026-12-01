@@ -1115,12 +1115,12 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":0,"hprops":0}'>
 <script>
 (()=>{
 'use strict';
 // prekidači delova igre (javna verzija može da isključi delove koji još nisu pušteni)
-const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
+const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1,sfx2:1,hprops:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let ctx=cv.getContext('2d');const ctxMain=ctx;
 const dark=document.createElement('canvas'),dctx=dark.getContext('2d');
@@ -3762,7 +3762,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796123109';
+const BUILD_ID='1796126069';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}

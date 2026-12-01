@@ -1115,7 +1115,7 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":0,"hprops":0,"boj2":1}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1}'>
 <script>
 (()=>{
 'use strict';
@@ -3509,7 +3509,7 @@ function fxVig(){if(!G||!(G.vig>0))return;const c=ctx;c.save();c.setTransform(1,
  g.addColorStop(0,'rgba(160,0,0,0)');g.addColorStop(1,`rgba(170,10,0,${(G.vig/.35*.28).toFixed(3)})`);c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}
 /* ---------- pravi zvuci (Kenney CC0) i muzika (originalna, generisana) ---------- */
 const SNDF=['ehit1','ehit2','hurt','kill','build','shield','swing','coin','draw','click','bow','thud','stun','dash','coin2','tick','pick','latch','rog','pobeda','poraz','nivo','bubanj','kisa','vetar'];const SB={};let sndLoading=false;
-function sndLoad(){const a=AC;if(!a||sndLoading)return;sndLoading=true;for(const n of SNDF.concat(['selo','boj']))fetch('snd/'+n+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SB[n]=buf;if(n==='selo'||n==='boj')musTick()}).catch(()=>{})}
+function sndLoad(){const a=AC;if(!a||sndLoading)return;sndLoading=true;for(const n of SNDF.concat(['selo']))fetch('snd/'+n+'.mp3?v=3').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SB[n]=buf;if(n==='selo'||n==='boj')musTick()}).catch(()=>{})}
 function play(n,v=.5,rate=1){const a=AC;if(!a||save.muted||window.__quiet||!SB[n])return false;const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[n];s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(a.destination);s.start();return true}
 {const _ac=ac;ac=function(){const a=_ac();if(a)sndLoad();return a}}
 {const S=sfx,w=(k,fn)=>{const o=S[k];S[k]=function(){if(!fn())return o&&o.apply(this,arguments)}};
@@ -3761,7 +3761,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796132758';
+const BUILD_ID='1796136697';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5691,9 +5691,9 @@ for(const B of BUILD){const c0=B.cost;B.cost=l=>capCost(c0(l))}
  if(!(save.rivals||[]).some(r=>!r.done)){if(!save._allDoneLog||save._allDoneLog!==dayKey()){save._allDoneLog=dayKey();save.log=save.log||[];save.log.unshift({t:Date.now(),txt:'Svi okolni odredi su pokoreni. Do sutra niko ne napada tvoje selo.',w:true})}return}}catch(e){}return _sr.apply(this,arguments)}}
 /* ===== Borbena muzika u slojevima (prema opasnosti) i realističniji zvuci borbe ===== */
 const MUS3={on:false,src:[],g:[],t:0,lastNear:0,LOOP:33.6};
-SNDF.push('boj_a','boj_b','boj_c','zvek1','zvek2','zvek3','zamah1','zamah2','udar1','udar2','blok','strela','vihor');
+SNDF.push('boj_a','boj_b','boj_c','ehit3','ehit4','moc1','moc2','zvek1','zvek2','zvek3','zamah1','zamah2','udar1','udar2','blok','strela','vihor');
 // stari sistem pušta jednu pesmu; kad su slojevi učitani, borbom upravlja MUS3
-{const _w=musWant;musWant=function(){const w=_w.apply(this,arguments);return w==='boj'&&SB.boj_a&&SB.boj_b&&SB.boj_c?'boj3':w}}
+{const _w=musWant;musWant=function(){const w=_w.apply(this,arguments);return w==='boj'?(SB.boj_a&&SB.boj_b&&SB.boj_c?'boj3':null):w}}
 function mus3Start(){const a=AC;if(!a||MUS3.on)return;const t0=a.currentTime+.08;MUS3.src=[];MUS3.g=[];
  ['boj_a','boj_b','boj_c'].forEach((k,i)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];s.loop=true;s.loopStart=0;s.loopEnd=Math.min(MUS3.LOOP,SB[k].duration);g.gain.value=0;s.connect(g).connect(a.destination);s.start(t0);MUS3.src.push(s);MUS3.g.push(g)});
  MUS3.on=true;MUS3.g[0].gain.setTargetAtTime(.24,t0,.8);MUS3.g[1].gain.setTargetAtTime(.1,t0,1.2);try{play('rog',.35,.95)}catch(e){}}
@@ -5710,6 +5710,10 @@ setInterval(()=>{try{const a=AC;if(!a)return;const want=musWant()==='boj3';if(wa
 if(FEAT.sfx2){
 // ---- zvuci: zamah, zvek čelika, težak udarac, štit, strela, vihor ----
 const pick=(a)=>a[Math.floor(R()*a.length)];
+// moć junaka: težak udar štitom sa odjekom, umesto starog „zvona“
+{const S=sfx,o1=S.shield,o2=S.flash;S.shield=function(){if(lim('moc',300)&&play('moc1',.62,.95+R()*.08))return;if(!SB.moc1)return o1&&o1.apply(this,arguments)};S.flash=function(){if(lim('moc',300)&&play('moc2',.55,1))return;if(!SB.moc2)return o2&&o2.apply(this,arguments)}}
+// pogodak u neprijatelja: tup udarac umesto starog metalnog „cinga“
+{const S=sfx,o=S.ehit;S.ehit=function(){if(lim('ehit3',60)&&play(pick(['ehit3','ehit4']),.42,.9+R()*.2))return;if(!SB.ehit3)return o&&o.apply(this,arguments)}}
 {const S=sfx,o=S.swing;S.swing=function(){if(lim('zamah3',70)&&play(pick(['zamah1','zamah2']),.42,.9+R()*.25))return;return o&&o.apply(this,arguments)}}
 {const _h=heavyStrike;heavyStrike=function(){const n0=G?G.macHits:0,third=G&&G.comboT>0&&G.comboN>=2;const r=_h.apply(this,arguments);try{if(!G)return r;
  if(third)play('vihor',.55,.95+R()*.1);

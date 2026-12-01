@@ -1,3 +1,4 @@
 Likovi: KayKit Adventurers 1.0 i KayKit Medieval Hexagon Pack 1.0, Kay Lousberg (kaylousberg.com), CC0.
 Zvuci: Kenney Impact Sounds i RPG Audio (kenney.nl), CC0.
 Muzika: originalna, generisana skriptama igra/snd_src/muzika2.py (pojanje, tapan, zurle, frula, tamburica).
+Zvuci borbe: snimci iz paketa Medieval sound effects - Weapon impacts (Ben Jaszczak i Brian Nelson), 20 Sword Sound Effects (StarNinjas) i Weapons and Apparel SFX Library (Jan Schupke), sa OpenGameArt.org, CC0. Isečeni i obrađeni skriptom igra/snd_src/make.py.

@@ -1216,6 +1216,8 @@ const dmgd=id=>!!(save.dmg&&save.dmg[id]);
 const RATE={zar:b=>(dmgd('ognjiste')?0:b.ognjiste*4)+terrRate('zar'),kamen:b=>(dmgd('kamenolom')?0:b.kamenolom*4)+terrRate('kamen'),gvozdje:b=>(dmgd('rudnik')?0:b.rudnik*1.5)+terrRate('gvozdje')};
 const repairCost=id=>{const B=BUILD.find(b=>b.id===id),l=save.b[id];const c=B.cost(Math.max(1,l-1));const o={};RES.forEach(k=>{if(c[k])o[k]=nice(c[k]*.25)});return o};
 function cap(k,o){o=o??save.b.ognjiste;const c=600+o*o*320;return k==='gvozdje'?Math.round(c/3):c}
+// cena nikad ne sme da pređe ono što skladište može da primi (inače se zaglavi)
+function capCost(c){const o={};for(const k in c)o[k]=(k==='zar'||k==='kamen'||k==='gvozdje')&&c[k]>0?Math.min(c[k],Math.floor(cap(k)*.9/10)*10):c[k];return o}
 
 const REGIONS=[
  {name:'Raška',dayf:'#4e5630',nightf:'#1d1d14',era:'Nemanjići, 12. i 13. vek',floor:'#1b1914',stone:[62,56,50],moss:'92,112,60',obst:'rock',wall:'ridge',boss:{name:'Crni župan',sprite:'gutac',r:46}},
@@ -3179,7 +3181,7 @@ function newSoldierName(){const used=new Set();for(const u of UNITS)((save.army&
 function ensureArmy(){if(!save.army)save.army={stit:{n:0,lvl:1},koplja:{n:0,lvl:1},strel:{n:0,lvl:1}};for(const u of UNITS){if(!save.army[u.id])save.army[u.id]={n:0,lvl:1};const a=save.army[u.id];a.names=a.names||[];while(a.names.length<a.n)a.names.push(newSoldierName());a.names.length=a.n}return save.army}
 function soldiers(){const A=ensureArmy(),out=[];for(const u of UNITS)A[u.id].names.forEach(n=>out.push({name:n,unit:u.id,uname:u.name,lvl:A[u.id].lvl}));return out}
 function unitStats(id){const u=UNITS.find(x=>x.id===id),l=ensureArmy()[id].lvl,f=save.b.kovacnica||0;return{hp:Math.round(u.hp*(1+.09*(l-1))*(1+.04*f)),dmg:u.dmg*(1+.07*(l-1))*(1+.05*f),range:u.range,rate:u.rate}}
-const unitUpCost=id=>{const l=ensureArmy()[id].lvl;return{zar:nice(70*Math.pow(1.17,l)),gvozdje:nice(3+l*1.6)}};
+const unitUpCost=id=>{const l=ensureArmy()[id].lvl;return capCost({zar:nice(70*Math.pow(1.17,l)),gvozdje:nice(3+l*1.6)})};
 function armyPick(c){const A=ensureArmy(),n=armySlots(c),left={};UNITS.forEach(u=>left[u.id]=A[u.id].n);const order=['stit','koplja','strel','oklop','koplja','strel','stit','koplja','strel','oklop'];const out=[];
  if(save.armyMix){const mx=save.armyMix;for(const u of UNITS){let k=Math.min(mx[u.id]||0,left[u.id]);while(k-->0&&out.length<n){out.push(u.id);left[u.id]--}}}
  for(let k=0;out.length<n&&k<40;k++){const id=order[k%order.length];if(left[id]>0){left[id]--;out.push(id)}else if(!UNITS.some(u=>left[u.id]>0))break}return out}
@@ -3760,7 +3762,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796121880';
+const BUILD_ID='1796123109';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4708,7 +4710,7 @@ function armySheet(el){const A=ensureArmy(),cap=unitCap(),mx=unitMaxN();const co
   el.appendChild(d)}}
 function bestiary(el){BEST.forEach(b=>{const d=document.createElement('div');d.className='bcard bestia';d.appendChild(enemyIcon(b.sp,!!b.boss,74,b.look));
   d.insertAdjacentHTML('beforeend',`<div><b style="color:${b.boss?'#7a1a10':'#2e1c0e'}">${b.name}</b><small>${b.d}</small><span class="tg">${b.boss?'Vođa, ':''}${b.w}</span></div>`);el.appendChild(d)})}
-const upCost=(n,id)=>{const m=HCOSTM[id]||1;return{zar:nice(60*1.45**n*m),gvozdje:n>=2?nice(6*1.45**(n-2)*m):0}};
+const upCost=(n,id)=>{const m=HCOSTM[id]||1;return capCost({zar:nice(60*1.45**n*m),gvozdje:n>=2?nice(6*1.45**(n-2)*m):0})};
 function sheetUtv(body){$('#shTitle').textContent='Utvrđenje';$('#shSub').textContent='Zanatlije rade i dok si u pohodu. Nijedna zgrada ne sme nadrasti ognjište.';
  body.innerHTML='';BUILD.forEach(B=>{const l=save.b[B.id];const c=B.cost(l);const capOk=B.id==='ognjiste'||l<save.b.ognjiste;const maxed=l>=B.max;
   const d=document.createElement('div');d.className='bcard';
@@ -5678,6 +5680,15 @@ body.hub #goalChip.on{display:flex}#goalChip i{flex:0 0 26px;height:26px;border-
 @media (orientation:landscape) and (max-height:520px){#goalChip{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:calc(80px + env(safe-area-inset-left));max-width:42vw}#goalChip small{display:none}}`;document.head.appendChild(st)}
 {const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{let el=$('#goalChip');if(!el){el=document.createElement('button');el.id='goalChip';document.body.appendChild(el)}
  const g=save.tribe?nextGoal():null;if(!g){el.classList.remove('on');return r}el.innerHTML=`<i>!</i><span><b>${g.t}</b><small>${g.s}</small></span>`;el.onclick=e=>{e.stopPropagation();g.go()};el.classList.add('on')}catch(e){}return r}}
+
+// ===== dogradnje: cena nikad iznad skladišta =====
+for(const B of BUILD){const c0=B.cost;B.cost=l=>capCost(c0(l))}
+
+// ===== napad na selo: ne napadaju odredi koje si već pokorio =====
+{const _rp=raidPick;raidPick=function(){ensureRivals();const L=(save.rivals||[]).filter(r=>!r.done);if(!L.length){save.raidNext=null;return null}
+ const rv=L[Math.floor(R()*L.length)];const mercy=save.raidLoss?.85:1;save.raidNext={name:rv.name,fac:rv.fac,atk:Math.round(rv.def*(.85+R()*.3)*mercy)};return save.raidNext}}
+{const _sr=simulateRaid;simulateRaid=function(silent){try{ensureRivals();const nx=save.raidNext;if(nx){const rv=(save.rivals||[]).find(r=>r.name===nx.name);if(rv&&rv.done)save.raidNext=null}
+ if(!(save.rivals||[]).some(r=>!r.done)){if(!save._allDoneLog||save._allDoneLog!==dayKey()){save._allDoneLog=dayKey();save.log=save.log||[];save.log.unshift({t:Date.now(),txt:'Svi okolni odredi su pokoreni. Do sutra niko ne napada tvoje selo.',w:true})}return}}catch(e){}return _sr.apply(this,arguments)}}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

@@ -3761,7 +3761,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796138315';
+const BUILD_ID='1796198491';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5708,6 +5708,14 @@ function myBarPlace(){try{const sh=$('#sheet .sheet-in');if(!sh)return;sh.queryS
   if(parts.length){const d=$('#payR');if(d){d.classList.remove('on');clearTimeout(d._t)}
    PAYL={html:`<div class="pay">Potrošeno: ${parts.join('')}</div>`,until:Date.now()+3500};setTimeout(()=>{try{myBarPlace()}catch(e){}},90);setTimeout(()=>{try{const q=$('#sheet .sheet-in>.mybar .pay');if(q)q.remove()}catch(e){}},3600)}}
   else if(state!=='play'){const d=$('#payR');if(d)d.classList.add('top')}}catch(e){}return ok}}
+// „Sledeći korak“ ne sme da legne preko obaveštenja: dok je obaveštenje na ekranu, čip se spusti ispod njega
+{const st=document.createElement('style');st.textContent='body.ntfon #hubG{opacity:0!important;pointer-events:none!important;transition:opacity .2s}';document.head.appendChild(st)}
+function chipPos(){try{const nb0=$('#notes');document.body.classList.toggle('ntfon',!!(nb0&&[...nb0.children].some(n=>n.getBoundingClientRect().height>0)));const c=$('#goalChip'),nb=$('#notes');if(!c)return;c.style.removeProperty('top');if(!c.classList.contains('on')||!nb)return;
+ const C=c.getBoundingClientRect();let low=0;for(const n of nb.children){const r=n.getBoundingClientRect();if(!r.height)continue;if(r.left<C.right&&r.right>C.left&&r.top<C.bottom+6&&r.bottom>C.top-6)low=Math.max(low,r.bottom)}
+ if(low)c.style.setProperty('top',Math.round(low+8)+'px','important')}catch(e){}}
+{const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);setTimeout(chipPos,30);return r}}
+setTimeout(()=>{try{const nb=$('#notes');if(nb)new MutationObserver(()=>{setTimeout(chipPos,40);setTimeout(chipPos,420)}).observe(nb,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}},0);
+addEventListener('resize',()=>setTimeout(chipPos,120));
 /* ===== Borbena muzika u slojevima (prema opasnosti) i realističniji zvuci borbe ===== */
 const MUS3={on:false,src:[],g:[],t:0,lastNear:0,LOOP:33.6};
 SNDF.push('boj_a','boj_b','boj_c','ehit3','ehit4','moc1','moc2','zvek1','zvek2','zvek3','zamah1','zamah2','udar1','udar2','blok','strela','vihor');

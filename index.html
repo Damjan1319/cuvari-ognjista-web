@@ -2783,7 +2783,7 @@ function update(dt){
  const back=Math.atan2(-p.fy,-p.fx);
  G.allies.forEach((a,ai)=>{const p=(G.order==='drzi'&&G.holdPt)?G.holdPt:G.p;a.hitT=Math.max(0,a.hitT-dt);a.atkAn=Math.max(0,(a.atkAn||0)-dt);a.atkT-=dt;a.barkT=(a.barkT??2+R()*5)-dt;a.rage=Math.max(0,(a.rage||0)-dt);a.swing=Math.max(0,(a.swing||0)-dt);a.idleT=(a.idleT||0)+dt;
   const dpl=Math.hypot(a.x-p.x,a.y-p.y);
-  if(dpl>560){const an=back+(ai-1)*.7;a.x=clamp(p.x+Math.cos(an)*60,a.r,G.W-a.r);a.y=clamp(p.y+Math.sin(an)*50,a.r,G.H-a.r);a.vx=a.vy=0;burst(a.x,a.y-10,a.color,12,120,2);floatTxt(a.x,a.y-46,'Stižem!','#e8f4d8')}
+  if(dpl>560){const an=back+(ai-1)*.7;a.x=clamp(p.x+Math.cos(an)*60,a.r,G.W-a.r);a.y=clamp(p.y+Math.sin(an)*50,a.r,G.H-a.r);a.vx=a.vy=0;burst(a.x,a.y-10,a.color,12,120,2);}
   let best=null,bs=1e9;
   for(const e of G.enemies){if(e.hp<=0||e.born>.5)continue;const dp=Math.hypot(e.x-p.x,e.y-p.y),da=Math.hypot(e.x-a.x,e.y-a.y);if(dp>300&&da>230)continue;
    let sc=dp*.9+da*.6;if(e===G.threat)sc-=180;if(e.tg===a)sc-=90;if(e.boss)sc+=60;if(sc<bs){bs=sc;best=e}}
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796662945';
+const BUILD_ID='1796663875';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5106,7 +5106,7 @@ function heavyStrike(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G
   dmgEnemy(e,st.dmg*mul,dx/d*(e.boss?60:kb),dy/d*(e.boss?60:kb));n++;if(!e.boss&&e.hp>0&&R()<.5)e.stun=Math.max(e.stun||0,.45)}
  for(const s of G.structs)if(s.hp>0&&Math.hypot(s.x-p.x,s.y-p.y)-s.r<rng)dmgStruct(s,st.dmg*mul);
  G._pd=0;if(n){G.macHits++;G.shake=Math.max(G.shake||0,third?8:5)}
- if(third)floatTxt(p.x,p.y-64,'Vihor!','#ffd27a',true)}
+ }
 function dodge(){if(!G||state!=='play'||G.spect||G.choice)return;const p=G.p;if(G.sta<12||p.dashT>0){if(G.sta<12)floatTxt(p.x,p.y-54,'umoran','#cfd6e0');return}
  G.sta-=12;G.staT=.4;G.blockOn=false;
  let vx=0,vy=0;if(typeof joy!=='undefined'&&joy.on&&(joy.x||joy.y)){const m=Math.hypot(joy.x,joy.y)||1;vx=joy.x/m;vy=joy.y/m}else{vx=p.fx||1;vy=p.fy||0;const m=Math.hypot(vx,vy)||1;vx/=m;vy/=m}

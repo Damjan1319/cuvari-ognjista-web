@@ -1115,7 +1115,7 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0,"dan2":1,"gfx1":0}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0,"dan2":1,"gfx1":1}'>
 <script>
 (()=>{
 'use strict';
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796653951';
+const BUILD_ID='1796655762';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6470,7 +6470,7 @@ function fenceBlock(){if(!G||!G.decor)return;for(const d of G.decor){if((d.k!=='
 // ---------- osećaj udarca i teža borba u bici dani (test) ----------
 if(FEAT.gfx1){
  // neprijatelji izdrže više i jače udaraju
- {const _m=mkEnemy;mkEnemy=function(type,pos,extra){const e=_m.apply(this,arguments);try{if(e&&G&&G.cfg&&G.cfg.type==='nalet'&&!e.ally){e.hp*=1.35;e.max=(e.max||e.hp)*1.35;e.dmg*=1.4}}catch(_){}return e}}
+ {const _m=mkEnemy;mkEnemy=function(type,pos,extra){const e=_m.apply(this,arguments);try{if(e&&G&&G.cfg&&G.cfg.type==='nalet'&&!e.ally){e.hp*=1.45;e.max=(e.max||e.hp)*1.45;e.dmg*=1.55}}catch(_){}return e}}
  // pogodak: neprijatelj se na trenutak "zaledi" (samo on, ne cela igra), jači odbačaj, trzaj kamere i bljesak udarca
  {const _dm=dmgEnemy;dmgEnemy=function(e,d,kx=0,ky=0){const was=e&&e.hp>0;const nal=G&&G.cfg&&G.cfg.type==='nalet';const r=_dm.call(this,e,d,nal?kx*1.5:kx,nal?ky*1.5:ky);try{if(nal&&was&&!window.__quiet){
   e.frz=e.hp>0?.07:0;G.shake=Math.max(G.shake||0,e.hp<=0?4.5:2.2);(G.imp=G.imp||[]).push({x:e.x,y:e.y-16,t:.14,k:e.hp<=0?1.4:1});if(G.imp.length>10)G.imp.shift()}}catch(_){}return r}}
@@ -6490,6 +6490,8 @@ function gfxBtnArc(){try{const u=$('#udarBtn'),z=$('#izmBtn'),a=$('#abBtn');if(!
  // Izmakni iznad, sposobnost (štit) levo; uglovi mereni od leve strane
  put(z,Math.PI*.56);put(a,Math.PI*.94)}catch(e){}}
 if(FEAT.gfx1&&typeof macSwap==='function'){const _ms=macSwap;macSwap=function(){const r=_ms.apply(this,arguments);gfxBtnArc();return r}}
+// ---------- mač/topuz/čekić dohvata koliko se vidi: neprijatelj mora da priđe (test) ----------
+if(FEAT.gfx1){const _s=start;start=function(){const r=_s.apply(this,arguments);try{if(G&&G.st&&G.hero&&MELEE.has(G.hero.weapon)&&!G.spect){G.st.range0=G.st.range;G.st.range=Math.min(G.st.range,54)}}catch(e){}return r}}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

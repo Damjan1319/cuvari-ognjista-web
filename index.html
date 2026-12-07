@@ -3428,7 +3428,7 @@ async function cloudAfterLogin(){const fb=CL.fb,u=CL.user;if(!fb||!u)return;
   if(localStorage.getItem('cuvari-reset')){localStorage.removeItem('cuvari-reset');cloudPush(true);return}
   if(snap.exists()){let rem=null;try{rem=JSON.parse(snap.data().d)}catch(e){}
    const ls=progScore(save),rs=progScore(rem);
-   if(rem&&rem.v===2&&rs>ls){localStorage.setItem(SKEY,snap.data().d);sessionStorage.setItem('cuvari-cl','Učitan je napredak sa tvog naloga.');location.reload();return}}
+   if(rem&&rem.v===2&&rs>ls){localStorage.setItem(SKEY,snap.data().d);sessionStorage.setItem('cuvari-cl','Učitan je napredak sa tvog naloga.');reloadKeep();return}}
   await cloudPush(true);notify(`Prijavljen si kao <b>${esc(u.displayName||u.email||'igrač')}</b>. Napredak se sada čuva na nalogu i nastavljaš na bilo kom uređaju.`)}
  catch(e){notify('Napredak sa naloga nije učitan: '+esc(e.code||e.message||String(e)),true)}}
 let _clT=0,_clLast='';
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796665116';
+const BUILD_ID='1796665489';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4380,7 +4380,7 @@ const cirObs=new MutationObserver(ms=>{if(!cirOn)return;for(const m of ms){if(m.
 function cirStart(){cirOn=true;cirNode(document.body);cirObs.observe(document.body,{subtree:true,childList:true,characterData:true});document.title=toCir(document.title)}
 {const P=CanvasRenderingContext2D.prototype;for(const k of['fillText','strokeText','measureText']){const o=P[k];P[k]=function(t,...a){return o.call(this,cirOn&&typeof t==='string'?toCir(t):t,...a)}}}
 if(cirOn)setTimeout(cirStart,0);
-function cirToggle(){save.cir=save.cir?0:1;persist();location.reload()}
+function cirToggle(){save.cir=save.cir?0:1;persist();reloadKeep()}
 setTimeout(()=>{const lab=()=>save.cir?'Pismo: ćirilica':'Pismo: latinica';
  const sb=document.getElementById('sndBtn');if(sb&&!document.getElementById('cirBtn')){const b=document.createElement('button');b.id='cirBtn';b.className=sb.className;b.textContent=lab();b.onclick=cirToggle;(document.getElementById('vibBtn')||document.getElementById('musBtn')||sb).after(b)}
  const tw=document.querySelector('#sTitle .title-wrap');if(tw&&!document.getElementById('cirT')){const b=document.createElement('button');b.id='cirT';b.className='btn sm ghost';b.style.marginTop='14px';b.textContent=save.cir?'Латиница':'Ћирилица';b.onclick=cirToggle;tw.appendChild(b)}},60);
@@ -6355,6 +6355,10 @@ if(FEAT.dan2){
  const _m=mkEnemy;mkEnemy=function(){const e=_m.apply(this,arguments);try{const c=G&&G.cfg;if(e&&BD(c)){e.hp*=1.2;e.max=(e.max||e.hp)*1.2;e.dmg*=1.1}}catch(_){}return e};
  const st=document.createElement('style');st.textContent='#sPause .card>.btns:nth-of-type(2){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#sPause .card>.btns:nth-of-type(2) .btn{width:100%;min-width:0;padding:9px 6px;font-size:13px;white-space:normal}#sPause .card>.btns:nth-of-type(2) .zflags{grid-column:1/-1;justify-self:center}';document.head.appendChild(st);
 }
+/* Posle ponovnog ucitavanja (promena pisma, prijava na nalog) igrac se vraca tamo gde je bio, a ne na naslovni ekran. */
+function reloadKeep(){try{sessionStorage.setItem('cuvari-return',save.tribe&&state!=='title'?'hub':'')}catch(e){}location.reload()}
+(()=>{let r=null;try{r=sessionStorage.getItem('cuvari-return');sessionStorage.removeItem('cuvari-return')}catch(e){}
+ if(r==='hub'&&save.tribe)setTimeout(()=>{try{if(state==='title')goHub()}catch(e){}},0)})();
 /* ---------- sitnice za preglednost: zatvaranje „Sledeća bitka“, istorija pred bitkom, objašnjenje trofeja, preglednija bašta ---------- */
 // 1) „Sledeća bitka“ može da se skloni; vraća se tek kad se pojavi nova sledeća bitka
 {const st=document.createElement('style');st.textContent=`#goalChip{padding-right:30px!important;position:fixed}#goalChip .gx{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#f3e2bb;font:700 14px/1 sans-serif}`;document.head.appendChild(st)}

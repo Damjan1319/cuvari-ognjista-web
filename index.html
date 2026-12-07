@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796663875';
+const BUILD_ID='1796664612';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6347,6 +6347,13 @@ if(FEAT.dan2){
   el.insertAdjacentHTML('beforeend',`<span class="dstrk">${nx}</span>${wb}${histCard(i,'Istorija dana')}`)}}catch(e){}return r}}
  // prvi na nedeljnoj tabeli: +5% plena u Bitki dana
  {const _s=start;start=function(c){const r=_s.apply(this,arguments);try{if(G&&c&&c.kind==='daily')G.qk=dWeekFirst()?1.05:1}catch(e){}return r}}
+}
+/* Pravilo Bitke dana vazi i za obicne bitke: cesci talasi, veci rojevi, zestoki neprijatelji. Tezina raste sa nivoom. */
+{const BD=c=>!!(c&&c.kind==='camp'&&!c.spect&&FEAT.dan2);
+ const _s=start;start=function(c){if(BD(c)&&!c._bd){c._bd=1;c.spawnEvery=Math.max(3,c.spawnEvery*.7);for(const k in c.roster)c.roster[k]=Math.ceil(c.roster[k]*1.25)}return _s.apply(this,arguments)};
+ const _sg=spawnGroup;spawnGroup=function(c){_sg.apply(this,arguments);if(BD(c)&&G&&G.p){for(let i=0;i<2;i++){let q=null;for(let k=0;k<40&&!q;k++){const f=freePos(0,40);if(Math.hypot(f.x-G.p.x,f.y-G.p.y)>360)q=f}q=q||freePos(320,40);const e=spawnEnemy(pickPool(c.pool),{x:q.x,y:q.y});e.hunt=6+R()*4+c.L*.25}}};
+ const _m=mkEnemy;mkEnemy=function(){const e=_m.apply(this,arguments);try{const c=G&&G.cfg;if(e&&BD(c)){e.hp*=1.2;e.max=(e.max||e.hp)*1.2;e.dmg*=1.1}}catch(_){}return e};
+ const st=document.createElement('style');st.textContent='#sPause .card>.btns:nth-of-type(2){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#sPause .card>.btns:nth-of-type(2) .btn{width:100%;min-width:0;padding:9px 6px;font-size:13px;white-space:normal}#sPause .card>.btns:nth-of-type(2) .zflags{grid-column:1/-1;justify-self:center}';document.head.appendChild(st);
 }
 /* ---------- sitnice za preglednost: zatvaranje „Sledeća bitka“, istorija pred bitkom, objašnjenje trofeja, preglednija bašta ---------- */
 // 1) „Sledeća bitka“ može da se skloni; vraća se tek kad se pojavi nova sledeća bitka

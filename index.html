@@ -3429,7 +3429,7 @@ async function cloudAfterLogin(){const fb=CL.fb,u=CL.user;if(!fb||!u)return;
   if(snap.exists()){let rem=null;try{rem=JSON.parse(snap.data().d)}catch(e){}
    const ls=progScore(save),rs=progScore(rem);
    if(rem&&rem.v===2&&rs>ls){localStorage.setItem(SKEY,snap.data().d);sessionStorage.setItem('cuvari-cl','Učitan je napredak sa tvog naloga.');reloadKeep();return}}
-  await cloudPush(true);notify(`Prijavljen si kao <b>${esc(u.displayName||u.email||'igrač')}</b>. Napredak se sada čuva na nalogu i nastavljaš na bilo kom uređaju.`)}
+  await cloudPush(true);notify(`Zdravo, <b>${esc(vokativ(u.displayName||'igrač'))}</b>! Napredak se sada čuva na nalogu i nastavljaš na bilo kom uređaju.`)}
  catch(e){notify('Napredak sa naloga nije učitan: '+esc(e.code||e.message||String(e)),true)}}
 let _clT=0,_clLast='';
 async function cloudPush(now){const fb=CL.fb,u=CL.user;if(!fb||!u)return;
@@ -3448,7 +3448,7 @@ function realBoardHtml(rows){return `<ol class="tboard real">${rows.map((x,i)=>`
 function cloudBox(){ if(CL.user)return `<div class="cloud on"><b>${esc(CL.user.displayName||CL.user.email||'Tvoj nalog')}</b><span>Napredak se čuva na nalogu. Nastavljaš na bilo kom uređaju.</span><button class="btn sm ghost" data-cl="out">Odjavi se</button></div>`;
  return `<div class="cloud"><b>Igraj na svim uređajima</b><span>Prijavi se Google nalogom: napredak se čuva u oblaku, a tvoj odred ulazi u pravu tabelu sa drugim igračima.</span><button class="btn sm primary" data-cl="in">Google prijava</button></div>`}
 function cloudBind(root){root.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ac();b.dataset.cl==='in'?cloudLogin():cloudLogout()})}
-function cloudUI(){const t=$('#clTitle');if(t){t.innerHTML=CL.user?`Prijavljen: <b>${esc(CL.user.displayName||CL.user.email)}</b>. Napredak se čuva na nalogu.`:'Napredak se čuva na ovom uređaju. <a href="#" id="clIn">Prijavi se Google nalogom</a> da igraš na više uređaja.';const a=$('#clIn');if(a)a.onclick=e=>{e.preventDefault();ac();cloudLogin()}}
+function cloudUI(){const t=$('#clTitle');if(t){t.innerHTML=CL.user?`Zdravo, <b>${esc(vokativ(CL.user.displayName||'igrač'))}</b>! Napredak se čuva na nalogu.`:'Napredak se čuva na ovom uređaju. <a href="#" id="clIn">Prijavi se Google nalogom</a> da igraš na više uređaja.';const a=$('#clIn');if(a)a.onclick=e=>{e.preventDefault();ac();cloudLogin()}}
  try{if(sheetOpen==='tabela')renderSheet()}catch(e){}}
 
 // čuvanje: lokalno odmah, na nalog posle kratke pauze
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796665489';
+const BUILD_ID='1796666045';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6359,6 +6359,17 @@ if(FEAT.dan2){
 function reloadKeep(){try{sessionStorage.setItem('cuvari-return',save.tribe&&state!=='title'?'hub':'')}catch(e){}location.reload()}
 (()=>{let r=null;try{r=sessionStorage.getItem('cuvari-return');sessionStorage.removeItem('cuvari-return')}catch(e){}
  if(r==='hub'&&save.tribe)setTimeout(()=>{try{if(state==='title')goHub()}catch(e){}},0)})();
+/* Vokativ za pozdrav prijavljenog igraca i jedinstvena imena odreda (kolekcija odredi u oblaku). */
+function vokativ(full){const w=String(full||'').trim().split(/\s+/)[0]||'';if(!w)return '';
+ const lo=w.toLowerCase();const ex={petar:'Petre',ivan:'Ivane',luka:'Luko',jovan:'Jovane',dragan:'Dragane',marko:'Marko',nikola:'Nikola'};
+ let v=ex[lo];if(!v){if(/ar$/.test(lo))v=lo.slice(0,-1)+'re';else if(/[aeio]$/.test(lo))v=lo;else if(/k$/.test(lo))v=lo.slice(0,-1)+'če';else if(/g$/.test(lo))v=lo.slice(0,-1)+'že';else if(/h$/.test(lo))v=lo.slice(0,-1)+'še';else v=lo+'e'}
+ return v.charAt(0).toUpperCase()+v.slice(1)}
+function odredKey(n){return String(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().replace(/\//g,'_').slice(0,40)}
+async function reserveOdredName(n){if(!CL.user||!CL.fb)return;const fb=CL.fb,key=odredKey(n);if(!key)throw new Error('Unesi ime odreda.');
+ const ref=fb.F.doc(fb.db,'odredi',key);
+ await fb.F.runTransaction(fb.db,async tx=>{const s=await tx.get(ref);if(s.exists()&&s.data().u!==CL.user.uid){const z=new Error('Ime „'+n+'“ je već zauzeto. Izaberi drugo.');z.taken=1;throw z};if(!s.exists())tx.set(ref,{u:CL.user.uid,name:String(n).slice(0,40),t:Date.now()})})}
+{const _fb=$('#foundBtn').onclick;$('#foundBtn').onclick=async()=>{const n=$('#tribeName').value.trim()||'Odred Vukova';
+ if(CL.user&&CL.fb){try{await reserveOdredName(n)}catch(e){if(e&&e.taken){notify(esc(e.message),true);return}console.warn('odredi:',e&&e.code||e)}}return _fb()}}
 /* ---------- sitnice za preglednost: zatvaranje „Sledeća bitka“, istorija pred bitkom, objašnjenje trofeja, preglednija bašta ---------- */
 // 1) „Sledeća bitka“ može da se skloni; vraća se tek kad se pojavi nova sledeća bitka
 {const st=document.createElement('style');st.textContent=`#goalChip{padding-right:30px!important;position:fixed}#goalChip .gx{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#f3e2bb;font:700 14px/1 sans-serif}`;document.head.appendChild(st)}

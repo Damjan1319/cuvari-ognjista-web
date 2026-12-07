@@ -1115,12 +1115,12 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0,"dan2":1}'>
 <script>
 (()=>{
 'use strict';
 // prekidači delova igre (javna verzija može da isključi delove koji još nisu pušteni)
-const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1,sfx2:1,hprops:1,boj2:1,selo2:1,i18n:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
+const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1,sfx2:1,hprops:1,boj2:1,selo2:1,i18n:1,dan2:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
 const ZEMLJA=(()=>{if(!FEAT.i18n)return 'rs';try{const z=localStorage.getItem('co_zemlja');return ['rs','ru','gb','fr','el'].includes(z)?z:'rs'}catch(e){return 'rs'}})();const SKEY=ZEMLJA==='rs'?'cuvari-v2':'cuvari-v2-'+ZEMLJA;
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let ctx=cv.getContext('2d');const ctxMain=ctx;
@@ -2445,7 +2445,7 @@ function campCfg(i){const L=i+1,reg=Math.floor(i/10),n=i%10,type=(typeof LTYPEX!
   rocks:Math.round((8+L*.9)*W*H/(1700*1120)),walls:L<2?0:Math.min(30,Math.round(L*.8)),roster,pool,spawnEvery:Math.max(3.2,13-L*.25-hard*.05),
   drain:1.5+L*.035,par:{collect:40+goal*3,mix:45+goal*3+need*2,hunt:30+goal*3,beacons:35+goal*20+need*2,survive:0,boss:120}[type],bonus:Math.round(goal*.35),
   boss,reward:{zar:nice(60+L*18),kamen:nice(30+L*10),gvozdje:L>=4?nice(4+L*1.6):0,xp:50+L*14},seed:i*7919+101,rec:Math.max(1,Math.ceil(L*1.1))}}
-const DTRIES=3;
+let DTRIES=3;
 function dlyState(){const d=dayKey();if(!save.dly||save.dly.d!==d)save.dly={d,tries:0,best:0,won:false};return save.dly}
 function dailyStrength(){const top=topLevel(),hl=Math.max(...HEROES.filter(heroOk).map(h=>save.heroes[h.id].lvl)),og=save.b.ognjiste||1;
  return clamp(Math.max(8,top+4,Math.round(hl*.95)+og+Math.floor((save.b.kovacnica||0)/2)),8,64)}
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796629824';
+const BUILD_ID='1796645552';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4266,7 +4266,7 @@ setTimeout(()=>{try{const sb=/SamsungBrowser/i.test(navigator.userAgent),dk=matc
  if(G&&c&&c.type==='nalet'){G.score=0;G.mult=1;G.chain=0;G.bestChain=0;G.chainT=0;G.nSpawn=1;G.goldT=14;G.waves=null;c.spawnEvery=1e9;G.nextSpawn=1e9;G.prog=0}return r}}
 {const _u=update;update=function(dt){if(!G||state!=='play'||G.cfg.type!=='nalet'||G.choice)return _u.call(this,dt);const c=G.cfg;const r=_u.call(this,dt);if(!G||state!=='play')return r;
  G.prog=Math.min(G.t,c.goal-0.01);G.chainT-=dt;if(G.chainT<=0&&G.chain){G.chain=0;G.mult=1}
- G.nSpawn-=dt;const alive=G.enemies.filter(e=>e.hp>0).length;const OG=Math.max(1,save.b.ognjiste||1);if(G.nSpawn<=0&&alive<34+Math.floor(OG/2)){G.nSpawn=Math.max(.4,(1.3-G.t*.009)*(1-Math.min(.3,(OG-1)*.009)));const n=2+Math.floor(G.t/25);for(let i=0;i<n;i++){const a=R()*6.283,dd=380+R()*160;
+ G.nSpawn-=dt;const alive=G.enemies.filter(e=>e.hp>0).length;const OG=Math.max(1,save.b.ognjiste||1);if(G.nSpawn<=0&&alive<34+Math.floor(OG/2)){G.nSpawn=Math.max(.4,(1.3-G.t*.009)*(1-Math.min(.3,(OG-1)*.009)));const n=3+Math.floor(G.t/20);for(let i=0;i<n;i++){const a=R()*6.283,dd=380+R()*160;
    const t=R()<.12+G.t*.002?'gutac':R()<.25?'lovac':R()<.15?'vrac':'senka';const e=spawnEnemy(t,{x:clamp(G.p.x+Math.cos(a)*dd,40,G.W-40),y:clamp(G.p.y+Math.sin(a)*dd,40,G.H-40)});if(e){const k=.7*(1+.035*(OG-1));e.hp*=k;e.max*=k;e.dmg*=1+.025*(OG-1);e.hunt=99}}}
  G.goldT-=dt;if(G.goldT<=0){G.goldT=18;const a=R()*6.283;const e=spawnEnemy('barjaktar',{x:clamp(G.p.x+Math.cos(a)*420,40,G.W-40),y:clamp(G.p.y+Math.sin(a)*420,40,G.H-40)},{gold:1});if(e){toast('Zlatni barjaktar! Obori ga za veliki bonus');G.toastT=2.2}}
  if(G.t>=c.goal){G.prog=c.goal;return endRun(true)}
@@ -4401,7 +4401,7 @@ function nNewCamp(){const q=nCampPos();G.zone={x:q.x,y:q.y,r:78,p:0,camp:1};G.ca
 {const _h=hurtPlayer;hurtPlayer=function(amt,src){const before=G?G.hp:0;const r=_h.apply(this,arguments);try{if(G&&G.n2&&G.hp<before&&G.bag>0&&G.stitT<=0){const lost=Math.round(G.bag*.25);G.bag-=lost;const a=R()*6.283;G.drops.push({x:clamp(G.p.x+Math.cos(a)*70,40,G.W-40),y:clamp(G.p.y+Math.sin(a)*70,40,G.H-40),v:Math.round(lost*.6),t:6});floatTxt(G.p.x,G.p.y-118,'-'+lost+' plena','#ff9a6a',true)}}catch(e){}return r}}
 {const _u=update;update=function(dt){if(!G||state!=='play'||!G.n2||G.choice)return _u.call(this,dt);const c=G.cfg,p=G.p;
  const r=_u.call(this,dt);if(!G||state!=='play')return r;
- /* logor */const Z=G.zone;G.campT-=dt;if(Z&&Math.hypot(p.x-Z.x,p.y-Z.y)<Z.r){if(G.bag>0){const bonus=Math.min(.3,G.bag/4000),v=Math.round(G.bag*(1+bonus)*(1+.02*(Math.max(1,save.b.ognjiste||1)-1)));G.bank+=v;floatTxt(Z.x,Z.y-60,`Sačuvano +${num(v)}${bonus>=.05?` (+${Math.round(bonus*100)}%)`:''}`,'#a8f08c',true);burst(Z.x,Z.y,'#ffd27a',30,220,3);sfx.coin&&sfx.coin();G.bag=0;nNewCamp();toast('Novi logor je dalje, prati strelicu');G.toastT=1.6}}
+ /* logor */const Z=G.zone;G.campT-=dt;if(Z&&Math.hypot(p.x-Z.x,p.y-Z.y)<Z.r){if(G.bag>0){const bonus=Math.min(.3,G.bag/4000),v=Math.round(G.bag*(1+bonus)*(1+.02*(Math.max(1,save.b.ognjiste||1)-1))*(G.qk||1));G.bank+=v;floatTxt(Z.x,Z.y-60,`Sačuvano +${num(v)}${bonus>=.05?` (+${Math.round(bonus*100)}%)`:''}`,'#a8f08c',true);burst(Z.x,Z.y,'#ffd27a',30,220,3);sfx.coin&&sfx.coin();G.bag=0;nNewCamp();toast('Novi logor je dalje, prati strelicu');G.toastT=1.6}}
  else if(G.campT<=0){nNewCamp();toast('Logor se pomerio!');G.toastT=1.6}
  /* ispali plen */for(const d of G.drops){d.t-=dt;if(Math.hypot(p.x-d.x,p.y-d.y)<34){G.bag+=d.v;floatTxt(d.x,d.y-30,'+'+d.v,'#ffd27a');d.t=0}}G.drops=G.drops.filter(d=>d.t>0);
  /* pojačanja */G.pickT-=dt;if(G.pickT<=0&&G.picks.length<3){G.pickT=9+R()*4;const k=['bes','vreme','stit'][Math.floor(R()*3)],a=R()*6.283,d=220+R()*220;G.picks.push({k,x:clamp(p.x+Math.cos(a)*d,60,G.W-60),y:clamp(p.y+Math.sin(a)*d,60,G.H-60),t:12})}
@@ -4413,7 +4413,7 @@ function nNewCamp(){const q=nCampPos();G.zone={x:q.x,y:q.y,r:78,p:0,camp:1};G.ca
  /* HUD (menja se samo kad se broj promeni, da ne koči) */const el=$('#nalet');if(el){const sc=el.querySelector('.sc'),sv=num(Math.round(G.bank));if(sc.textContent!==sv)sc.textContent=sv;const b=el.querySelector('.bg');const bk=Math.round(G.bag);if(b&&b._v!==bk){b._v=bk;b.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><circle cx="9" cy="14" r="6" fill="#f3c870" stroke="#8a5a10"/><circle cx="15" cy="10" r="6" fill="#ffd86a" stroke="#8a5a10"/><path d="M15 7v6M12.5 9.5h5" stroke="#8a5a10" stroke-width="1.4"/></svg>'+num(Math.round(G.bag));b.classList.toggle('full',G.bag>=600)}}
  return r}}
 /* kraj: neodneseni plen upola */
-{const _er=endRun;endRun=function(win){if(G&&G.n2&&G.bank!==undefined){const half=Math.round((G.bag||0)*.5);G.score=G.bank+half;if(half>0)setTimeout(()=>toast(`Neodnesen plen: ${num(half)} (pola)`),50);G.bag=0}return _er.apply(this,arguments)}}
+{const _er=endRun;endRun=function(win){if(G&&G.n2&&G.bank!==undefined){const half=Math.round((G.bag||0)*.5*(G.qk||1));G.score=G.bank+half;if(half>0)setTimeout(()=>toast(`Neodnesen plen: ${num(half)} (pola)`),50);G.bag=0}return _er.apply(this,arguments)}}
 /* crtež */
 {const _md=modeDraw;modeDraw=function(g,t){_md(g,t);if(!G||!G.n2)return;g.save();
  const Z=G.zone;if(Z){const pu=.5+.5*Math.sin(t*4);g.fillStyle=`rgba(255,200,90,${.12+.1*pu})`;ell(g,Z.x,Z.y,Z.r,Z.r*.62);g.fill();
@@ -4427,7 +4427,7 @@ function nNewCamp(){const q=nCampPos();G.zone={x:q.x,y:q.y,r:78,p:0,camp:1};G.ca
 /* objašnjenje bitke dana na ekranu pred boj */
 {const st=document.createElement('style');st.textContent=`.nhelp{margin:4px 0 0;padding:0;list-style:none;text-align:left}.nhelp li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:5px 0;font:500 14.5px/1.35 'EB Garamond',serif;border-top:1px dashed rgba(90,50,20,.2)}.nhelp li:first-child{border-top:0}.nhelp i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#6e1a10;color:#ffe7b0;display:grid;place-items:center;font:800 12px Cinzel,serif}.npoint{display:block;margin-bottom:6px}.nrule{display:block;margin-top:8px;font-size:13.5px;color:#7a4a20}`;document.head.appendChild(st)}
 {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);if(c&&c.type==='nalet'&&N2ON()){const el=$('#iStory');
- el.innerHTML=`<b class="npoint">Bitka dana je ista za sve igrače. Imaš 90 sekundi da skupiš što više poena i popneš se na tabeli dana. Imaš 3 pokušaja, računa se najbolji.</b>
+ el.innerHTML=`<b class="npoint">Bitka dana je ista za sve igrače. Imaš 90 sekundi da skupiš što više poena i popneš se na tabeli dana. Imaš ${DTRIES} pokušaja, računa se najbolji.</b>
  <ul class="nhelp"><li><i>1</i><span><b>Obaraj neprijatelje.</b> Svaki ostavlja dukate koje nosiš. Obaraj ih brzo jedne za drugima i množilac raste do ×5.</span></li>
  <li><i>2</i><span><b>Odnesi dukate u logor</b> (zlatni krug sa vatrom, prati strelicu). Tek tada su tvoji. Što više doneseš odjednom, veći bonus.</span></li>
  <li><i>3</i><span><b>Ne daj se udariti.</b> Svaki udarac ti izbije deo dukata, pa ih brzo pokupi sa zemlje.</span></li>
@@ -4606,7 +4606,7 @@ function renderHub(){if(!save.tribe)return;const t=save.tribe;
  {const tb=$('#tabBtn');if(!tb._s){tb._s=1;tb.innerHTML=icon('tr')+'<div>Tabela<small>danas, nedelja, trofeji</small></div>'}}
  const db=$('#dailyBtn'),ds=dlyState(),left=DTRIES-ds.tries,done=left<=0;db.className='daily'+(done?' done':'');
  const rk=ds.best?dailyRank(ds.best,ds.L||dailyStrength()):0;
- db.innerHTML=icon('daily')+(done?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>rezultat ${num(ds.best)}, nova sutra u zoru</small></div>`:ds.tries?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>još ${left} ${left===1?'pokušaj':'pokušaja'}${ds.best?`, najbolji ${num(ds.best)}`:''}</small></div>`:'<div>Bitka dana<small>3 izazova, isti za sve igrače</small></div>');
+ db.innerHTML=icon('daily')+(done?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>rezultat ${num(ds.best)}, nova sutra u zoru</small></div>`:ds.tries?`<div>Bitka dana${rk?`: ${rk}. mesto`:''}<small>još ${left} ${left===1?'pokušaj':'pokušaja'}${ds.best?`, najbolji ${num(ds.best)}`:''}</small></div>`:`<div>Bitka dana<small>${DTRIES} izazova, isti za sve igrače</small></div>`);
  setBadge('bdUtv',nd||(avail?true:0));setBadge('bdRat',save.war&&save.war.myLeft>0?save.war.myLeft:0);
  const upAvail=HEROES.some(h=>heroOk(h)&&UPS.some(u=>save.heroes[h.id].up[u.id]<maxUp()&&canPay(upCost(save.heroes[h.id].up[u.id],h.id))));setBadge('bdJunaci',upAvail?true:0);
  setBadge('bdPohod',lostCount()?'!':0);if(typeof updateBpop==='function')updateBpop()}
@@ -4614,7 +4614,7 @@ function renderRes(){$('#resBox').innerHTML=RES.map(k=>{const v=save.res[k],c=ca
 function decorate(root){(root||document).querySelectorAll('[data-ic]').forEach(e=>{if(!e._d){e._d=1;e.insertAdjacentHTML('afterbegin',SVG[e.dataset.ic]||'')}})}
 function setBadge(id,n){const b=$('#'+id);if(!b)return;b.textContent=n===true?'!':n;b.classList.toggle('on',!!n)}
 $('#tabBtn').onclick=()=>{ac();openSheet('tabela')};
-$('#dailyBtn').onclick=()=>{ac();const ds=dlyState();if(ds.tries>=DTRIES){notify(`Danas si iskoristio sva tri pokušaja. Najbolji rezultat <b>${num(ds.best)}</b>${dailyRank(ds.best)?`, ${dailyRank(ds.best)}. mesto među igračima`:''}.`);return}intro(dailyCfg())};
+$('#dailyBtn').onclick=()=>{ac();const ds=dlyState();if(ds.tries>=DTRIES){notify(`Danas si iskoristio sve pokušaje (${DTRIES}). Najbolji rezultat <b>${num(ds.best)}</b>${dailyRank(ds.best)?`, ${dailyRank(ds.best)}. mesto među igračima`:''}.`);return}intro(dailyCfg())};
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>{ac();openSheet(b.dataset.sheet)});
 
 /* ---------- paneli ---------- */
@@ -6226,11 +6226,55 @@ addEventListener('pointerdown',e=>{try{if(state!=='play'||!joy.on||e.pointerId==
 cv.addEventListener('lostpointercapture',e=>{try{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.id=null;joy.x=joy.y=0;joyIdle()}}catch(_){}});
 const joyReset=()=>{try{joy.on=false;joy.id=null;joy.x=joy.y=0;if(state==='play')joyIdle()}catch(_){}};
 addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});
-// 2) u bici dana nema usporavanja pri obaranju (svaki pad je usporavao i heroja), a trešnja je blaga
-{const _u=update;update=function(dt){if(G&&G.cfg&&G.cfg.type==='nalet'){G.hs=0;if(G.shake>3)G.shake=3}return _u.call(this,dt)}}
+// 2) u bici dana: bez usporavanja pri obaranju, bez bloka koji usporava hod, blaga trešnja, manje čestica
+const isNal=()=>G&&G.cfg&&G.cfg.type==='nalet';
+{const _u=update;update=function(dt){if(isNal()){G.hs=0;G.blockOn=false;if(G.shake>3)G.shake=3;if(G.parts&&G.parts.length>200)G.parts.splice(0,G.parts.length-200)}return _u.call(this,dt)}}
+// udar: ne vuče junaka ka meti dok ti vodiš palicom; kad ne vodiš, blag iskorak
+{const _hs=heavyStrike;heavyStrike=function(){if(!isNal())return _hs.apply(this,arguments);const p=G.p,kx=p.kx,ky=p.ky;const r=_hs.apply(this,arguments);
+ const k=(joy.on&&(joy.x||joy.y))||keys.l||keys.r||keys.u||keys.d?0:.45;p.kx=kx+(p.kx-kx)*k;p.ky=ky+(p.ky-ky)*k;return r}}
+// udarac protivnika jedva pomera junaka, da kretanje ostane tvoje
+{const _h=hurtPlayer;hurtPlayer=function(amt,src){if(!isNal())return _h.apply(this,arguments);const p=G.p,kx=p.kx,ky=p.ky;const r=_h.apply(this,arguments);if(G&&G.p===p){p.kx=kx+(p.kx-kx)*.25;p.ky=ky+(p.ky-ky)*.25}return r}}
+// sam udarac junaka jači (70% umesto 40%), da borba teče
+{const _a=autoAttack;autoAttack=function(dt){if(!isNal())return _a.apply(this,arguments);const st=G.st,d0=st.dmg;st.dmg=d0*1.75;try{return _a.apply(this,arguments)}finally{st.dmg=d0}}}
 // 3) pred bitku: koliko je bitka teža zbog Ognjišta
 {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.type==='nalet'){const og=Math.max(1,save.b.ognjiste||1),el=$('#iStory');
  if(el&&og>1)el.insertAdjacentHTML('beforeend',`<span class="nrule">Težina prati tvoje Ognjište (${og}): neprijatelji su jači za ${Math.round(.035*(og-1)*100)}% i ima ih više, a svaki odneseni plen vredi ${Math.round(.02*(og-1)*100)}% više.</span>`)}}catch(_){}return r}}
+// 4) klizanje uz prepreke: kad junak udari pravo u kamen ili zid, sklizne pored umesto da stane
+{const _u=update;update=function(dt){if(!G||state!=='play'||!G.p||G.spect)return _u.call(this,dt);const p=G.p,x0=p.x,y0=p.y;const r=_u.call(this,dt);
+ try{if(!G||G.p!==p||state!=='play'||p.dashT>0)return r;let mx=(keys.r?1:0)-(keys.l?1:0)+joy.x,my=(keys.d?1:0)-(keys.u?1:0)+joy.y;const ml=Math.hypot(mx,my);if(ml<.3)return r;mx/=ml;my/=ml;
+  const want=G.st.speed*Math.min(1,ml)*dt*(G.blockOn?.45:1),got=(p.x-x0)*mx+(p.y-y0)*my;
+  if(want>0&&got<want*.35){for(const ang of[.55,-.55,1.05,-1.05,1.5,-1.5]){const c=Math.cos(ang),s=Math.sin(ang),dx=mx*c-my*s,dy=mx*s+my*c;const o={x:p.x+dx*want,y:p.y+dy*want,r:p.r};collide(o);
+   const mv=Math.hypot(o.x-p.x,o.y-p.y),adv=(o.x-p.x)*mx+(o.y-p.y)*my;if(mv>want*.45&&adv>-want*.05){p.x=clamp(o.x,p.r+4,G.W-p.r-4);p.y=clamp(o.y,p.r+4,G.H-p.r-4);break}}}}catch(e){}return r}}
+/* ---------- Bitka dana 2 (FEAT.dan2): niz dana donosi 4. pokušaj, Istorija dana i pitanje dana ---------- */
+// niz: koliko dana zaredom igraš Bitku dana, računajući i danas ako danas igraš
+const dStreakNow=()=>{const rc=save.rec||{},t=dayKey(),y=dayKeyOf(new Date(Date.now()-864e5));return rc.last===t?(rc.streak||1):rc.last===y?(rc.streak||0)+1:1};
+const dStreakDone=()=>{const rc=save.rec||{},y=dayKeyOf(new Date(Date.now()-864e5));return rc.last===dayKey()?(rc.streak||1):rc.last===y?(rc.streak||0):0};
+const dBonus=()=>FEAT.dan2&&dStreakNow()>=3?1:0;
+{const _d=dlyState;dlyState=function(){const r=_d();DTRIES=3+dBonus();return r}}
+// istorija dana: isto mesto za sve igrače tog dana (na godišnjicu, mesto godišnjice)
+function dPlace(){try{const A=annivToday();if(A&&A.idx!=null)return A.idx}catch(e){}return hashStr(dayKey()+'#istorija')%Math.min(NL,LNAMES.length)}
+if(FEAT.dan2){
+ const st=document.createElement('style');st.textContent=`.dhist{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:linear-gradient(#fff6df,#f3e2bb);border:1px solid rgba(138,90,40,.35);text-align:left}
+ .dhist .k{font:800 11px Cinzel,serif;letter-spacing:.08em;color:#8a2a14;text-transform:uppercase}.dhist .n{font:700 18px 'EB Garamond',serif;color:#3a1c0c;margin:2px 0 4px}.dhist .n small{font:600 13px 'Alegreya Sans',sans-serif;color:#8a5a2a;margin-left:6px}
+ .dhist p{margin:0;font:500 14.5px/1.4 'EB Garamond',serif;color:#3a2a1a}.dq{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(110,60,20,.3)}.dq b{display:block;font:700 14.5px 'EB Garamond',serif;color:#3a1c0c;margin-bottom:6px}
+ .dq .o{display:grid;gap:6px}.dq button{padding:8px 10px;border-radius:8px;border:1px solid rgba(110,60,20,.35);background:#fffaf0;font:600 14px 'Alegreya Sans',sans-serif;color:#3a2a1a;text-align:left;cursor:pointer}
+ .dq button.ok{background:#dff3d0;border-color:#4a8a2a}.dq button.no{background:#f7d9cf;border-color:#a8402a}.dq .r{margin-top:6px;font:600 13.5px 'Alegreya Sans',sans-serif}
+ .dstk{position:absolute;top:2px;right:4px;display:flex;align-items:center;gap:1px;font:800 11px 'Alegreya Sans',sans-serif;color:#ffd27a;background:rgba(60,20,8,.75);border-radius:8px;padding:0 5px 0 2px;line-height:16px}.dstk .ic{width:13px!important;height:13px!important}
+ #dailyBtn{position:relative}.dstrk{display:block;margin-top:8px;font:600 13.5px 'Alegreya Sans',sans-serif;color:#7a3a10}`;document.head.appendChild(st);
+ // hub: plamen sa brojem dana zaredom
+ {const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const db=$('#dailyBtn'),n=dStreakDone();if(db&&n>0)db.insertAdjacentHTML('beforeend',`<span class="dstk" title="Dana zaredom">${icon('zar')}${n}</span>`)}catch(e){}return r}}
+ // pred bitku: niz, istorija dana i pitanje dana
+ {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.kind==='daily'){const el=$('#iStory');if(!el)return r;const ds=dlyState(),n=dStreakNow(),i=dPlace(),Hh=HIST[i]||[];
+  const nx=n>=3?`<b>${n}. dan zaredom:</b> danas imaš ${DTRIES} pokušaja.`:`Igraj ${3-n===1?'i sutra':(3-n)+' dana zaredom'} i dobijaš 4. pokušaj svakog dana dok ne prekineš niz.`;
+  let q='';if(Hh[4]&&Hh[5]&&Hh[5].length){const ord=[0,1,2].sort((a,b)=>hashStr(dayKey()+a)-hashStr(dayKey()+b));
+   q=`<div class="dq"><b>Pitanje dana: ${Hh[4]}</b>${ds.q==null?`<div class="o">${ord.map(k=>`<button data-k="${k}">${Hh[5][k]}</button>`).join('')}</div><div class="r">Tačan odgovor donosi +5% poena u svim današnjim pokušajima.</div>`:`<div class="r">${ds.q?'Tačno! Danas imaš +5% poena.':'Danas nije tačno. Tačan odgovor: '+Hh[5][0]+'.'}</div>`}</div>`}
+  el.insertAdjacentHTML('beforeend',`<span class="dstrk">${nx}</span><div class="dhist"><div class="k">Istorija dana</div><div class="n">${LNAMES[i]}<small>${Hh[0]||''}</small></div><p>${LNOTE[i]||''}</p>${q}</div>`);
+  el.querySelectorAll('.dq button').forEach(b=>b.onclick=()=>{if(ds.q!=null)return;const k=+b.dataset.k;ds.q=k===0?1:0;persist();
+   el.querySelectorAll('.dq button').forEach(x=>{x.disabled=true;if(+x.dataset.k===0)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+   el.querySelector('.dq .r').textContent=ds.q?'Tačno! Danas imaš +5% poena.':'Nije tačno. Tačan odgovor je obeležen.';if(ds.q&&sfx.coin)sfx.coin()})}}catch(e){}return r}}
+ // +5% poena za tačan odgovor (primenjuje se na plen u logoru i na neodneseni plen)
+ {const _s=start;start=function(c){const r=_s.apply(this,arguments);try{if(G&&c&&c.kind==='daily'){const ds=dlyState();G.qk=ds.q===1?1.05:1}}catch(e){}return r}}
+}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796649637';
+const BUILD_ID='1796650345';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -3956,10 +3956,10 @@ function drawBasta(ctx,t,cx,gy){const B=save.basta,x0=cx+86,y0=gy+188,W=270,H=96
    if(c){const p=bedPct(b);const cols=Math.max(2,Math.floor(bw/15));for(let r=0;r<4;r++)for(let k=0;k<cols;k++){const px=bx+bw*((k+.5)/cols),py=by+10+r*(bh-8)/4,hh=3+p*12,sw=Math.sin(t*2+k*.7+r)*1.2;
      ctx.strokeStyle=c.id==='zito'||c.id==='proso'?'#8a9a3a':'#4f8a34';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+sw,py-hh);ctx.stroke();
      if(p>.5){ctx.fillStyle=c.col;if(c.id==='zito'||c.id==='proso'){ctx.beginPath();ctx.ellipse(px+sw,py-hh-2,1.6,3.2+p*1.5,0,0,7);ctx.fill()}else{ctx.beginPath();ctx.arc(px+sw,py-hh,1.4+p*1.8,0,7);ctx.fill();if(c.id==='kamilica'){ctx.fillStyle='#e8b830';ctx.beginPath();ctx.arc(px+sw,py-hh,.9,0,7);ctx.fill()}}}}
-    if(p>=1){const pu=.5+.5*Math.sin(t*5);ctx.strokeStyle=`rgba(170,255,120,${.45+.5*pu})`;ctx.lineWidth=2.5;ctx.strokeRect(bx-5,by-5,bw+10,bh+10)}}
+    if(p>=1){const pu=.5+.5*Math.sin(t*2);ctx.strokeStyle=`rgba(232,196,110,${.35+.25*pu})`;ctx.lineWidth=1.6;ctx.strokeRect(bx-4,by-4,bw+8,bh+8)}}
    const sx=bx+bw/2,sy=by+bh+11;ctx.fillStyle='#e8d6a8';ctx.fillRect(sx-9,sy-6,18,11);ctx.strokeStyle='#5a3e22';ctx.lineWidth=1;ctx.strokeRect(sx-9,sy-6,18,11);ctx.fillStyle='#3a2010';ctx.font='700 9px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,sx,sy)}
   const sx=x0+W-14,sy=y0+30;ctx.strokeStyle='#5a3e24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy+26);ctx.lineTo(sx,sy-16);ctx.moveTo(sx-12,sy-6);ctx.lineTo(sx+12,sy-6);ctx.stroke();ctx.fillStyle='#d8b060';ctx.beginPath();ctx.arc(sx,sy-20,5,0,7);ctx.fill();ctx.fillStyle='#8a2a1a';ctx.fillRect(sx-7,sy-27,14,4);
-  const rp=B.beds.some(bedRipe);ctx.font='700 13px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';const lb='BAŠTA'+(rp?' · ZRELO!':''),tw=ctx.measureText(lb).width+18;ctx.fillStyle=rp?'rgba(40,110,30,.92)':'rgba(30,18,10,.78)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+W/2-tw/2,y0-34,tw,20,10):ctx.rect(x0+W/2-tw/2,y0-34,tw,20);ctx.fill();ctx.fillStyle='#fff3d8';ctx.fillText(lb,x0+W/2,y0-24);
+  const rp=B.beds.some(bedRipe);ctx.font='700 13px Cinzel,serif';ctx.textAlign='center';ctx.textBaseline='middle';const lb='BAŠTA'+(rp?' · ZRELO':''),tw=ctx.measureText(lb).width+18;ctx.fillStyle=rp?'rgba(70,46,14,.9)':'rgba(30,18,10,.78)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+W/2-tw/2,y0-34,tw,20,10):ctx.rect(x0+W/2-tw/2,y0-34,tw,20);ctx.fill();ctx.fillStyle='#fff3d8';ctx.fillText(lb,x0+W/2,y0-24);
  }else plotEmpty(ctx,x0,y0,W,H,save.b.ognjiste>=BASTA.unlockOg?'PLAC ZA BAŠTU':'BAŠTA · ognjište '+BASTA.unlockOg,'left');
  ctx.restore();vhit.push({id:'basta',x:x0-14,y:y0-38,w:W+28,h:H+54,bx:x0+W/2,by:y0-44})}
 function drawBastaFront(ctx,t,cx,gy){if(!save.basta)return;plotFence(ctx,cx+86,gy+188,270,96,{gate:'left'},true)}
@@ -6249,6 +6249,9 @@ const isNal=()=>G&&G.cfg&&G.cfg.type==='nalet';
 // niz: koliko dana zaredom igraš Bitku dana, računajući i danas ako danas igraš
 const dStreakNow=()=>{const rc=save.rec||{},t=dayKey(),y=dayKeyOf(new Date(Date.now()-864e5));return rc.last===t?(rc.streak||1):rc.last===y?(rc.streak||0)+1:1};
 const dStreakDone=()=>{const rc=save.rec||{},y=dayKeyOf(new Date(Date.now()-864e5));return rc.last===dayKey()?(rc.streak||1):rc.last===y?(rc.streak||0):0};
+function dWeekFirst(){try{const w=weekState(),tot=Object.values(w.days).reduce((a,b)=>a+b,0);return tot>0&&boardHtml(weekBoard(),tot).rk===1}catch(e){return false}}
+// kartica „Iz istorije“: mesto, godina, šta se desilo, ishod i šta je bilo posle
+function histCard(i,k){const Hh=HIST[i]||[];const boj=Hh[1]==='boj';return `<div class="dhist"><div class="k">${k}</div><div class="n">${LNAMES[i]}<small>${Hh[0]||''}${boj?' · stvarna bitka':''}</small></div><p>${LNOTE[i]||''}</p>${boj&&Hh[2]?`<p class="dh2"><b>Ishod:</b> ${Hh[2]}</p>`:''}${Hh[3]?`<p class="dh2"><b>Posle:</b> ${Hh[3]}</p>`:''}</div>`}
 const dBonus=()=>FEAT.dan2&&dStreakNow()>=3?1:0;
 {const _d=dlyState;dlyState=function(){const r=_d();DTRIES=3+dBonus();return r}}
 // istorija dana: isto mesto za sve igrače tog dana (na godišnjicu, mesto godišnjice)
@@ -6256,25 +6259,47 @@ function dPlace(){try{const A=annivToday();if(A&&A.idx!=null)return A.idx}catch(
 if(FEAT.dan2){
  const st=document.createElement('style');st.textContent=`.dhist{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:linear-gradient(#fff6df,#f3e2bb);border:1px solid rgba(138,90,40,.35);text-align:left}
  .dhist .k{font:800 11px Cinzel,serif;letter-spacing:.08em;color:#8a2a14;text-transform:uppercase}.dhist .n{font:700 18px 'EB Garamond',serif;color:#3a1c0c;margin:2px 0 4px}.dhist .n small{font:600 13px 'Alegreya Sans',sans-serif;color:#8a5a2a;margin-left:6px}
- .dhist p{margin:0;font:500 14.5px/1.4 'EB Garamond',serif;color:#3a2a1a}.dq{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(110,60,20,.3)}.dq b{display:block;font:700 14.5px 'EB Garamond',serif;color:#3a1c0c;margin-bottom:6px}
+ .dhist p{margin:0;}.dhist .dh2{margin-top:6px!important;font-size:14px!important;color:#4a3420}.dhist p{font:500 14.5px/1.4 'EB Garamond',serif;color:#3a2a1a}.dq{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(110,60,20,.3)}.dq b{display:block;font:700 14.5px 'EB Garamond',serif;color:#3a1c0c;margin-bottom:6px}
  .dq .o{display:grid;gap:6px}.dq button{padding:8px 10px;border-radius:8px;border:1px solid rgba(110,60,20,.35);background:#fffaf0;font:600 14px 'Alegreya Sans',sans-serif;color:#3a2a1a;text-align:left;cursor:pointer}
  .dq button.ok{background:#dff3d0;border-color:#4a8a2a}.dq button.no{background:#f7d9cf;border-color:#a8402a}.dq .r{margin-top:6px;font:600 13.5px 'Alegreya Sans',sans-serif}
- .dstk{flex:none!important;max-width:44px!important;position:absolute!important;top:3px!important;right:5px!important;height:17px!important;width:auto!important;box-sizing:border-box;display:flex;align-items:center;gap:1px;font:800 11px 'Alegreya Sans',sans-serif;color:#ffd27a;background:rgba(60,20,8,.75);border-radius:8px;padding:0 5px 0 2px;line-height:16px}.dstk .ic,.dstk svg,.dstk img,.dstk span{width:14px!important;height:14px!important;min-width:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+ #dailyBtn .dstk{position:absolute!important;top:4px!important;right:6px!important;left:auto!important;display:inline-flex!important;align-items:center;gap:2px;width:auto!important;min-width:0!important;max-width:none!important;height:16px!important;flex:none!important;padding:0 6px 0 4px!important;margin:0!important;border-radius:8px;background:rgba(60,20,8,.82);color:#ffd27a;font:800 11px/16px 'Alegreya Sans',sans-serif!important;box-shadow:none!important}
+ #dailyBtn .dstk svg{width:11px!important;height:11px!important;flex:none}
  .dstrk{display:block;margin-top:8px;font:600 13.5px 'Alegreya Sans',sans-serif;color:#7a3a10}`;document.head.appendChild(st);
  // hub: plamen sa brojem dana zaredom
- {const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const db=$('#dailyBtn'),n=dStreakDone();if(db&&n>0)db.insertAdjacentHTML('beforeend',`<span class="dstk" title="Dana zaredom">${icon('zar')}${n}</span>`)}catch(e){}return r}}
- // pred bitku: niz, istorija dana i pitanje dana
- {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.kind==='daily'){const el=$('#iStory');if(!el)return r;const ds=dlyState(),n=dStreakNow(),i=dPlace(),Hh=HIST[i]||[];
+ {const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const db=$('#dailyBtn'),n=dStreakDone();if(db&&n>0)db.insertAdjacentHTML('beforeend',`<span class="dstk" title="Dana zaredom"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 1 3 3 4 0-3-1-6 0-9z" fill="#ffb347"/></svg>${n}</span>`)}catch(e){}return r}}
+ // pred bitku: niz dana i Istorija dana (činjenice, bez pitanja)
+ {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.kind==='daily'){const el=$('#iStory');if(!el)return r;const n=dStreakNow(),i=dPlace(),Hh=HIST[i]||[];
   const nx=n>=3?`<b>${n}. dan zaredom:</b> danas imaš ${DTRIES} pokušaja.`:`Igraj ${3-n===1?'i sutra':(3-n)+' dana zaredom'} i dobijaš 4. pokušaj svakog dana dok ne prekineš niz.`;
-  let q='';if(Hh[4]&&Hh[5]&&Hh[5].length){const ord=[0,1,2].sort((a,b)=>hashStr(dayKey()+a)-hashStr(dayKey()+b));
-   q=`<div class="dq"><b>Pitanje dana: ${Hh[4]}</b>${ds.q==null?`<div class="o">${ord.map(k=>`<button data-k="${k}">${Hh[5][k]}</button>`).join('')}</div><div class="r">Tačan odgovor donosi +5% poena u svim današnjim pokušajima.</div>`:`<div class="r">${ds.q?'Tačno! Danas imaš +5% poena.':'Danas nije tačno. Tačan odgovor: '+Hh[5][0]+'.'}</div>`}</div>`}
-  el.insertAdjacentHTML('beforeend',`<span class="dstrk">${nx}</span><div class="dhist"><div class="k">Istorija dana</div><div class="n">${LNAMES[i]}<small>${Hh[0]||''}</small></div><p>${LNOTE[i]||''}</p>${q}</div>`);
-  el.querySelectorAll('.dq button').forEach(b=>b.onclick=()=>{if(ds.q!=null)return;const k=+b.dataset.k;ds.q=k===0?1:0;persist();
-   el.querySelectorAll('.dq button').forEach(x=>{x.disabled=true;if(+x.dataset.k===0)x.classList.add('ok');else if(x===b)x.classList.add('no')});
-   el.querySelector('.dq .r').textContent=ds.q?'Tačno! Danas imaš +5% poena.':'Nije tačno. Tačan odgovor je obeležen.';if(ds.q&&sfx.coin)sfx.coin()})}}catch(e){}return r}}
- // +5% poena za tačan odgovor (primenjuje se na plen u logoru i na neodneseni plen)
- {const _s=start;start=function(c){const r=_s.apply(this,arguments);try{if(G&&c&&c.kind==='daily'){const ds=dlyState();G.qk=ds.q===1?1.05:1}}catch(e){}return r}}
+  const wb=dWeekFirst()?`<span class="dstrk"><b>Prvi si na nedeljnoj tabeli:</b> svaki plen ti danas vredi 5% više.</span>`:'';
+  el.insertAdjacentHTML('beforeend',`<span class="dstrk">${nx}</span>${wb}${histCard(i,'Istorija dana')}`)}}catch(e){}return r}}
+ // prvi na nedeljnoj tabeli: +5% plena u Bitki dana
+ {const _s=start;start=function(c){const r=_s.apply(this,arguments);try{if(G&&c&&c.kind==='daily')G.qk=dWeekFirst()?1.05:1}catch(e){}return r}}
 }
+/* ---------- sitnice za preglednost: zatvaranje „Sledeća bitka“, istorija pred bitkom, objašnjenje trofeja, preglednija bašta ---------- */
+// 1) „Sledeća bitka“ može da se skloni; vraća se tek kad se pojavi nova sledeća bitka
+{const st=document.createElement('style');st.textContent=`#goalChip{padding-right:30px!important;position:fixed}#goalChip .gx{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#f3e2bb;font:700 14px/1 sans-serif}`;document.head.appendChild(st)}
+{const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const el=$('#goalChip');if(el&&el.classList.contains('on')){const key=(el.querySelector('b')||{}).textContent||'';
+ if(save.goalHide&&save.goalHide===key){el.classList.remove('on');return r}
+ if(!el.querySelector('.gx')){const x=document.createElement('span');x.className='gx';x.textContent='×';x.title='Skloni';x.onclick=e=>{e.stopPropagation();save.goalHide=key;persist();el.classList.remove('on');try{chipPos()}catch(_){}};el.appendChild(x)}}}catch(e){}return r}}
+// 2) pred bitkom u pohodu: istorija izdvojena u karticu (kao Istorija dana)
+{const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.kind==='camp'&&typeof histCard==='function'){const el=$('#iStory'),note=LNOTE[c.idx];
+ if(el&&note&&el.innerHTML.includes(note)){el.innerHTML=el.innerHTML.replace(note,'').replace(/^\s+/,'');el.insertAdjacentHTML('afterbegin',histCard(c.idx,'Iz istorije'))}}}catch(e){}return r}}
+// 3) šta su trofeji: dodir na trofeje kod imena odreda
+function trofejiInfo(){notify(`<b>Trofeji</b> pokazuju snagu tvog odreda prema drugim odredima. Dobijaš ih kad napadneš tuđi odred ili okupatora u <b>Ratu odreda</b> i kad odbraniš svoje selo. Kad izgubiš odbranu, deo trofeja ode.<br>Po trofejima se penješ kroz rangove: Kamen, Bronza, Srebro, Zlato, Ognjište i Večno ognjište. Prvi po trofejima drži <b>Ključeve Smedereva</b> (odbrana sela jača za 20%), a ko je <b>prvi na nedeljnoj tabeli</b> dobija 5% više plena u svakoj Bitki dana.`)}
+{const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const sm=$('#tribeBox small');if(sm&&!sm._tr){sm._tr=1;sm.style.cursor='pointer';sm.addEventListener('click',e=>{e.stopPropagation();trofejiInfo()})}}catch(e){}return r}}
+// 4) bašta: leje na vrhu, prazne leje sklopljene, uputstvo na dodir
+{const st=document.createElement('style');st.textContent=`.bhead{margin:4px 0 8px;font:800 13px Cinzel,serif;letter-spacing:.06em;color:#6e1a10;text-transform:uppercase}
+.bstat{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.bstat span{padding:3px 9px;border-radius:10px;font:700 12.5px 'Alegreya Sans',sans-serif;background:rgba(90,50,20,.1);color:#5a3a1a}.bstat .z{background:#e9d9a8;color:#5a3a10}
+details.bhow{margin:0 0 12px}details.bhow summary,details.bpl summary{cursor:pointer;font:700 14px 'Alegreya Sans',sans-serif;color:#7a3a10;list-style:none}details.bhow summary:before,details.bpl summary:before{content:'▸ '}details[open].bhow summary:before,details[open].bpl summary:before{content:'▾ '}
+details.bpl{grid-column:1/-1}details.bpl .bseeds{margin-top:8px}`;document.head.appendChild(st)}
+{const _sb=sheetBasta;sheetBasta=function(body){const r=_sb.apply(this,arguments);try{const B=save.basta;if(!B||!body.querySelector('.bsum'))return r;
+ const help=body.querySelector('p.bhelp[style]');if(help){const d=document.createElement('details');d.className='bhow';d.innerHTML='<summary>Kako radi bašta?</summary>';help.parentNode.insertBefore(d,help);d.appendChild(help)}
+ const cards=[...body.querySelectorAll('.bcard')].filter(c=>/^Leja \d/.test((c.querySelector('h3')||{}).textContent||''));
+ if(cards.length){const zr=B.beds.filter(bedRipe).length,ra=B.beds.filter(b=>b.c&&!bedRipe(b)).length,pr=B.beds.filter(b=>!b.c).length;
+  const hd=document.createElement('div');hd.innerHTML=`<div class="bhead">Leje</div><div class="bstat">${zr?`<span class="z">zrelo: ${zr}</span>`:''}${ra?`<span>raste: ${ra}</span>`:''}${pr?`<span>prazno: ${pr}</span>`:''}</div>`;
+  const anchor=body.querySelector('details.bhow')||body.querySelector('.bsum');anchor.after(hd);let last=hd;
+  let first=true;for(const c of cards){last.after(c);last=c;const sd=c.querySelector('.bseeds');if(sd){const hp=c.querySelector('p.bhelp');if(hp)hp.remove();const d=document.createElement('details');d.className='bpl';if(first)d.open=true;first=false;d.innerHTML='<summary>Izaberi šta ćeš posaditi</summary>';sd.parentNode.insertBefore(d,sd);d.appendChild(sd)}}
+  const h2=document.createElement('div');h2.className='bhead';h2.style.marginTop='14px';h2.textContent='Baštovan i nega';last.after(h2)}}catch(e){}return r}}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}
@@ -6418,7 +6443,7 @@ function badge(g,x,y,lvl,dm,sel){g.save();g.translate(x,y);const s=1/Math.max(.7
  g.fillStyle=dm?'#8f1a10':'#1a1420';g.strokeStyle=sel?'#ffe08a':'#c9822a';g.lineWidth=2;g.beginPath();g.moveTo(-10,-11);g.lineTo(10,-11);g.lineTo(10,2);g.quadraticCurveTo(10,9,0,13);g.quadraticCurveTo(-10,9,-10,2);g.closePath();g.fill();g.stroke();
  g.fillStyle=dm?'#ffd0c0':'#ffe08a';g.font="800 12px Cinzel,serif";g.textAlign='center';g.textBaseline='middle';g.fillText(dm?'!':lvl,0,0);
  if(dm){const p=.5+.5*Math.sin(performance.now()/180);g.strokeStyle=`rgba(255,80,50,${.35+.5*p})`;g.lineWidth=2.5;g.beginPath();g.arc(0,1,15+p*4,0,7);g.stroke();g.font="800 9px Cinzel,serif";const tw=g.measureText('POPRAVI').width+10;g.fillStyle='#8f1a10';g.fillRect(-tw/2,17,tw,13);g.strokeStyle='#ffb09a';g.lineWidth=1;g.strokeRect(-tw/2,17,tw,13);g.fillStyle='#fff0e8';g.fillText('POPRAVI',0,24)}
- else if(arguments[6]){const bo=Math.sin(performance.now()/250)*2;g.fillStyle='#3f9a32';g.strokeStyle='#d8ffc0';g.lineWidth=1.5;g.beginPath();g.moveTo(12,-6+bo);g.lineTo(20,-15+bo);g.lineTo(28,-6+bo);g.lineTo(23,-6+bo);g.lineTo(23,1+bo);g.lineTo(17,1+bo);g.lineTo(17,-6+bo);g.closePath();g.fill();g.stroke()}
+ else if(arguments[6]){/* diskretna oznaka da može dogradnja: mali zlatni krug sa strelicom */const bo=Math.sin(performance.now()/600)*.8;g.fillStyle='rgba(26,20,32,.88)';g.strokeStyle='#c9a227';g.lineWidth=1.2;g.beginPath();g.arc(14,-10+bo,5.5,0,7);g.fill();g.stroke();g.strokeStyle='#e8c860';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(11.6,-9+bo);g.lineTo(14,-11.8+bo);g.lineTo(16.4,-9+bo);g.stroke()}
  g.restore()}
 function drawFortress(t){const k=scale*dpr;const b=save.b;fortLights=[];vhit=[];
  ctx.setTransform(k,0,0,k,0,0);

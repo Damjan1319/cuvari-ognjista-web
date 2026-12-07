@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796664999';
+const BUILD_ID='1796665116';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4667,7 +4667,7 @@ function sheetJunaci(body){$('#shTitle').textContent='Junaci';$('#shSub').textCo
   <div><b>${st.range}</b>domet</div><div><b>${Math.round(st.speed)}</b>brzina</div><div><b>${Math.round(st.light)}</b>svetlo</div></div>
   ${H.bio?`<p class="hbio">${H.bio}</p>`:''}${HROLE[H.id]?`<div class="abil"><strong>Uloga: ${HROLE[H.id][0]}.</strong> ${HROLE[H.id][1]} Domaći teren: ${HROLE[H.id][3]} (+10% štete i zdravlja).</div>`:''}<div class="abil"><strong>${H.ab}.</strong> ${H.abDesc}</div>`);
  if(!ok&&heroOpen(H)&&HRECRUIT[H.id]){const rc=HRECRUIT[H.id];card.insertAdjacentHTML('beforeend',`<div class="abil"><strong>Spreman da stupi u odred.</strong> ${H.name} je jači od junaka koje imaš i ide do ${heroCap(H.id)}. nivoa. Regrutuj ga jednom i ostaje zauvek. Njegove veštine koštaju ${HCOSTM[H.id]}× više nego Strahinjine.</div><div style="text-align:center;margin:10px 0"><button class="btn primary" id="hRec" ${canPay(rc)?'':'disabled'}>Regrutuj: ${costHtml(rc)}</button></div>`);
-  const rb=card.querySelector('#hRec');if(rb)rb.onclick=()=>{if(!canPay(rc))return;pay(rc);save.hrec=save.hrec||{};save.hrec[H.id]=1;persist();sfx.build&&sfx.build();notify(`<b>${H.name}</b> je stupio u tvoj odred.`);if(state!=='hub'){renderSheet();return}try{goHub();openSheet('junaci')}catch(e){renderSheet()}}}
+  const rb=card.querySelector('#hRec');if(rb)rb.onclick=()=>{if(!canPay(rc))return;pay(rc);save.hrec=save.hrec||{};save.hrec[H.id]=1;persist();sfx.build&&sfx.build();notify(`<b>${H.name}</b> je stupio u tvoj odred.`);try{goHub();openSheet('junaci')}catch(e){renderSheet()}}}
  else if(!ok)card.insertAdjacentHTML('beforeend',`<p class="tip">Otvara se kad osvojiš misiju „${LNAMES[H.unlock]}“ (${H.unlock+1}). ${HRECRUIT[H.id]?`Tada ga regrutuješ za ${costHtml(HRECRUIT[H.id])}.`:''}</p>`);
  else{card.insertAdjacentHTML('beforeend','<div class="sec">Veštine</div>');
   UPS.forEach(u=>{const n=hs.up[u.id],mx=maxUp(),c=upCost(n,H.id);const row=document.createElement('div');row.className='uprow';

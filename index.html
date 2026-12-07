@@ -1115,12 +1115,12 @@ body.manual #abBtn{bottom:104px!important}
     <div class="btns" id="rBtns"></div>
   </div>
 </section>
-<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0,"dan2":1}'>
+<meta name="cuvari-feat" content='{"rel":0,"pohodv":0,"heroes2":0,"laws":0,"season":0,"notif":1,"upkeep":1,"sfx2":1,"hprops":0,"boj2":1,"selo2":1,"i18n":0,"dan2":1,"gfx1":0}'>
 <script>
 (()=>{
 'use strict';
 // prekidači delova igre (javna verzija može da isključi delove koji još nisu pušteni)
-const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1,sfx2:1,hprops:1,boj2:1,selo2:1,i18n:1,dan2:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
+const FEAT=(()=>{const all={rel:1,pohodv:1,heroes2:1,laws:1,season:1,notif:1,upkeep:1,sfx2:1,hprops:1,boj2:1,selo2:1,i18n:1,dan2:1,gfx1:1};try{const m=document.querySelector('meta[name=cuvari-feat]');return m?{...all,...JSON.parse(m.content)}:all}catch(e){return all}})();
 const ZEMLJA=(()=>{if(!FEAT.i18n)return 'rs';try{const z=localStorage.getItem('co_zemlja');return ['rs','ru','gb','fr','el'].includes(z)?z:'rs'}catch(e){return 'rs'}})();const SKEY=ZEMLJA==='rs'?'cuvari-v2':'cuvari-v2-'+ZEMLJA;
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let ctx=cv.getContext('2d');const ctxMain=ctx;
@@ -2926,7 +2926,7 @@ function renderGame(t){const k=scale*dpr,p=G.p;
  for(const e of G.enemies)if(inView(e.x,e.y))drawEyes(ctx,e,t);if(typeof fxSlashes==='function')fxSlashes(ctx);if(typeof modeDraw==='function')modeDraw(ctx,t);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  // trake zdravlja
- for(const e of G.enemies){if(e.hp>=e.max||e.boss||!inView(e.x,e.y))continue;if(Math.hypot(e.x-p.x,e.y-p.y)>G.light*1.15)continue;const y=enemyTop(e)-4,w=Math.max(20,e.r*1.8);
+ for(const e of G.enemies){if(e.hp>=e.max||e.boss||!inView(e.x,e.y))continue;if(G.n2&&FEAT.gfx1&&!e.gold&&e.hp>e.max*.5)continue;if(Math.hypot(e.x-p.x,e.y-p.y)>G.light*1.15)continue;const y=enemyTop(e)-4,w=Math.max(20,e.r*1.8);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(e.x-w/2-1,y-1,w+2,5);ctx.fillStyle='#d9455f';ctx.fillRect(e.x-w/2,y,w*Math.max(0,e.hp/e.max),3)}
  if(!PXPASS)worldText(inView);
  for(const s of G.structs){if(s.hp<=0||s.hp>=s.max||s.kind==='totem')continue;const y=s.y-88;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(s.x-21,y-1,42,6);ctx.fillStyle='#e0a040';ctx.fillRect(s.x-20,y,40*s.hp/s.max,4)}
@@ -2934,12 +2934,12 @@ function renderGame(t){const k=scale*dpr,p=G.p;
  ctx.setTransform(k,0,0,k,0,0);
  const targets=G.beacons.filter(b=>!b.lit).map(b=>({x:b.x,y:b.y,c:'#f0b54a',big:true}));
  for(const s of G.structs)if(s.hp>0&&s.kind==='totem')targets.push({x:s.x,y:s.y,c:'#ff6a4a',big:true});
- for(const e of G.enemies)if((e.jb||e.gold)&&e.hp>0)targets.push({x:e.x,y:e.y,c:'#ffd27a'});if(G.dest)targets.push({x:G.dest.x,y:G.dest.y,c:'#ffd27a',big:true});if(G.exit)targets.push({x:G.exit.x,y:G.exit.y,c:'#a0e68c',big:true});if(G.zone)targets.push({x:G.zone.x,y:G.zone.y,c:'#ffd27a',big:true});if(G.kavez)for(const k of G.kavez)if(k.hp>0)targets.push({x:k.x,y:k.y,c:'#ffb648'});if(G.kola)for(const k of G.kola)if(k.hp>0&&k.x>0)targets.push({x:k.x,y:k.y,c:'#ffb648'}); if(G.bossRef&&G.bossRef.hp>0&&!G.bossRef.kind)targets.push({x:G.bossRef.x,y:G.bossRef.y,c:'#ff4d6a',big:true});
+ for(const e of G.enemies)if((e.jb||e.gold)&&e.hp>0)targets.push({x:e.x,y:e.y,c:'#ffd27a'});if(G.dest)targets.push({x:G.dest.x,y:G.dest.y,c:'#ffd27a',big:true});if(G.exit)targets.push({x:G.exit.x,y:G.exit.y,c:'#a0e68c',big:true});if(G.zone)targets.push({x:G.zone.x,y:G.zone.y,c:'#ffd27a',big:true,camp:G.n2&&FEAT.gfx1});if(G.kavez)for(const k of G.kavez)if(k.hp>0)targets.push({x:k.x,y:k.y,c:'#ffb648'});if(G.kola)for(const k of G.kola)if(k.hp>0&&k.x>0)targets.push({x:k.x,y:k.y,c:'#ffb648'}); if(G.bossRef&&G.bossRef.hp>0&&!G.bossRef.kind)targets.push({x:G.bossRef.x,y:G.bossRef.y,c:'#ff4d6a',big:true});
  const fs=G.sparks.filter(s=>!s.drop);if(fs.length&&(G.cfg.type==='collect'||G.oil<40)){let best=null,bd=1e9;for(const q of fs){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}targets.push({x:best.x,y:best.y,c:'#ffd27a',big:false})}
  for(const q of targets){const px=(q.x-camX)*Z,py=(q.y-camY)*Z;const m=36;if(px>m&&px<CW-m&&py>m+50&&py<CH-m)continue;
   const cx=CW/2,cy=CH/2,dx=px-cx,dy=py-cy;const f=Math.min((CW/2-m)/Math.abs(dx||1e-6),(CH/2-m-24)/Math.abs(dy||1e-6));const ax=cx+dx*f,ay=cy+dy*f+12;const a=Math.atan2(dy,dx);
   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle=q.c;ctx.shadowColor=q.c;ctx.shadowBlur=10;
-  const sz=q.big?11:8;ctx.beginPath();ctx.moveTo(sz,0);ctx.lineTo(-sz*.7,-sz*.75);ctx.lineTo(-sz*.35,0);ctx.lineTo(-sz*.7,sz*.75);ctx.closePath();ctx.fill();ctx.restore()}
+  const sz=q.big?(q.camp?16:11):8;ctx.beginPath();ctx.moveTo(sz,0);ctx.lineTo(-sz*.7,-sz*.75);ctx.lineTo(-sz*.35,0);ctx.lineTo(-sz*.7,sz*.75);ctx.closePath();ctx.fill();ctx.restore();if(q.camp&&typeof gfxCampBadge==='function')gfxCampBadge(ctx,ax-Math.cos(a)*30,ay-Math.sin(a)*30,Math.hypot(q.x-p.x,q.y-p.y),t)}
  ctx.globalAlpha=1;
  hud()}
 
@@ -2950,7 +2950,7 @@ function worldText(inView){
   ctx.textAlign='center'}
  ctx.textAlign='center';for(const a of G.allies){if(!inView(a.x,a.y))continue;if(a.hp>=a.max*.999||Math.hypot(a.x-G.p.x,a.y-G.p.y)<34)continue;const y=a.y-(save.h3d!==0?50:42),w=22;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(a.x-w/2-1,y-1,w+2,5);ctx.fillStyle='#7fbf6a';ctx.fillRect(a.x-w/2,y,w*Math.max(0,a.hp/a.max),3);
   if(G.allies.length<=4){ctx.font="700 9px 'EB Garamond',serif";ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillText(a.name,a.x+.6,y-3.4);ctx.fillStyle='#e8f4d8';ctx.fillText(a.name,a.x,y-4)}}
- ctx.textAlign='center';ctx.lineJoin='round';for(const f of G.floats){const pop=1+Math.max(0,f.life-.72)*2.6;ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=`800 ${Math.round((f.big?13:10.5)*pop)}px Cinzel,serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(30,10,4,.85)';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}ctx.globalAlpha=1;if(typeof fxVig==='function')fxVig();}
+ ctx.textAlign='center';ctx.lineJoin='round';for(const f of G.floats){const pop=1+Math.max(0,f.life-.72)*2.6;ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=`800 ${Math.round((f.big?13:10.5*(G.fsc||1))*pop)}px Cinzel,serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(30,10,4,.85)';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}ctx.globalAlpha=1;if(typeof fxVig==='function')fxVig();}
 function hud(){const c=G.cfg;
  $('#hpB').style.width=Math.max(0,G.hp/G.maxhp*100)+'%';$('#hpT').textContent=`${Math.max(0,Math.ceil(G.hp))} / ${G.maxhp}`;
  const o=$('#oil');o.firstElementChild.style.width=G.oil+'%';o.classList.toggle('low',G.oil<20);
@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796651584';
+const BUILD_ID='1796653022';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6389,6 +6389,83 @@ details.bpl{grid-column:1/-1}details.bpl .bseeds{margin-top:8px}`;document.head.
  if(!h.classList.contains('tg')){h.classList.add('tg');h.insertAdjacentHTML('beforeend',`<em>${open?'Sakrij ▴':'Detalji i vojska ▾'}</em>`);
   const bar=el.querySelector('.bar');if(bar)bar.insertAdjacentHTML('afterend',`<div class="sum">${keys.map(k=>`${ECAT_N[k]} ${sc[k]}%`).join(' · ')}</div>`);
   h.onclick=()=>{save.scoutOpen=!save.scoutOpen;persist();scoutRender(c)}}}catch(e){}return r}}
+function gInView(x,y,m){const v=G&&G._v;if(!v)return true;m=m||60;return x>v.camX-m&&x<v.camX+CW/v.Z+m&&y>v.camY-m&&y<v.camY+CH/v.Z+m}
+// Grafika, korak 1: Bitka dana preglednija (samo uz FEAT.gfx1, za sada samo test)
+function gfxCampBadge(c,x,y,dist,t){c.save();c.translate(x,y);const pu=.5+.5*Math.sin(t*5);
+ c.fillStyle='rgba(40,18,6,.88)';c.strokeStyle=`rgba(255,215,120,${.7+.3*pu})`;c.lineWidth=2;c.beginPath();c.arc(0,0,15,0,7);c.fill();c.stroke();
+ for(let i=0;i<3;i++){const fh=13-i*3,w=6-i*1.6;c.fillStyle=['#ff6a24','#ffb84a','#fff2c0'][i];c.beginPath();c.moveTo(-w,5);c.quadraticCurveTo(-w*.6,5-fh*.6,0,5-fh+Math.sin(t*12+i)*1.2);c.quadraticCurveTo(w*.6,5-fh*.6,w,5);c.fill()}
+ c.font="800 9px 'Alegreya Sans',sans-serif";c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(20,8,2,.9)';const s=Math.round(dist/10)+' m';c.strokeText(s,0,27);c.fillStyle='#ffe7a0';c.fillText(s,0,27);c.restore()}
+if(FEAT.gfx1){
+ // brojevi i "promašio" ne zatrpavaju ekran
+ {const _f=floatTxt;floatTxt=function(x,y,txt,col,big){try{if(G&&G.n2){G.fsc=.85;
+  if(typeof txt==='string'&&/PROMA/.test(txt)&&G.floats.some(f=>f.txt===txt&&f.life>.25))return;
+  if(typeof txt==='number'&&!big&&G.floats.filter(f=>typeof f.txt==='number').length>=7)return}}catch(e){}return _f.apply(this,arguments)}}
+ // neprijatelji se ne slepljuju u jednu gomilu, pa se vidi ko je gde
+ {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(G&&G.n2&&state==='play'){const E=G.enemies,n=E.length;
+  for(let i=0;i<n;i++){const a=E[i];if(a.hp<=0||a.boss)continue;const ar=a.r||12;for(let j=i+1;j<n;j++){const b=E[j];if(b.hp<=0||b.boss)continue;const rr=(ar+(b.r||12))*.8,dx=b.x-a.x,dy=b.y-a.y;
+   if(dx>rr||dx<-rr||dy>rr||dy<-rr)continue;const d=Math.hypot(dx,dy)||.01;if(d<rr){const k=Math.min(.5,(rr-d)/d*.22);a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}}}}}catch(e){}return r}}
+ // logor: stub svetla, kolje oko kruga i krug koji se okreće; zlatni barjaktar sija
+ {const _md=modeDraw;modeDraw=function(g,t){_md(g,t);if(!G||!G.n2)return;try{g.save();const Z=G.zone,pu=.5+.5*Math.sin(t*4);
+  if(Z){const late=G.campT<6,col=late?'255,120,70':'255,205,100';
+   g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(0,Z.y-300,0,Z.y);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(1,`rgba(${col},${.09+.05*pu})`);
+   g.fillStyle=gr;g.beginPath();g.moveTo(Z.x-6,Z.y-300);g.lineTo(Z.x+6,Z.y-300);g.lineTo(Z.x+22,Z.y-6);g.lineTo(Z.x-22,Z.y-6);g.closePath();g.fill();g.globalCompositeOperation='source-over';
+   for(let i=0;i<3;i++){const fh=26+Math.sin(t*11+i*2)*6,w=13-i*4;g.fillStyle=['#e8501c','#ff9e2e','#ffe6a0'][i];g.beginPath();g.moveTo(Z.x-w,Z.y);g.quadraticCurveTo(Z.x-w*.6,Z.y-fh*.6,Z.x,Z.y-fh+i*4);g.quadraticCurveTo(Z.x+w*.6,Z.y-fh*.6,Z.x+w,Z.y);g.fill()}
+   g.setLineDash([12,9]);g.lineDashOffset=-t*24;g.strokeStyle=`rgba(${col},${late?.6+.4*Math.sin(t*14):.8})`;g.lineWidth=3;ell(g,Z.x,Z.y,Z.r,Z.r*.62);g.stroke();g.setLineDash([]);
+   for(let k=0;k<14;k++){const a=k/14*6.283,px=Z.x+Math.cos(a)*Z.r*1.06,py=Z.y+Math.sin(a)*Z.r*.66;if(Math.sin(a)<-.45)continue;
+    g.fillStyle='rgba(0,0,0,.25)';ell(g,px+2,py+2,4,2);g.fill();g.fillStyle='#6b4423';g.fillRect(px-2.5,py-15,5,15);g.fillStyle='#8a5a30';g.beginPath();g.moveTo(px-2.5,py-15);g.lineTo(px,py-20);g.lineTo(px+2.5,py-15);g.fill()}
+   if(G.bag>0){const k=(t*.8)%1;g.strokeStyle=`rgba(255,220,120,${.5*(1-k)})`;g.lineWidth=2;ell(g,Z.x,Z.y,Z.r*(.3+.7*k),Z.r*.62*(.3+.7*k));g.stroke()}}
+  for(const e of G.enemies){if(!e.gold||e.hp<=0||!gInView(e.x,e.y))continue;g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(0,e.y-170,0,e.y);gr.addColorStop(0,'rgba(255,215,90,0)');gr.addColorStop(1,`rgba(255,215,90,${.18+.1*pu})`);g.fillStyle=gr;g.fillRect(e.x-14,e.y-170,28,170);
+   for(let i=0;i<4;i++){const a=t*2+i*1.57,sx=e.x+Math.cos(a)*24,sy=e.y-20+Math.sin(a*1.3)*16;g.fillStyle='rgba(255,235,150,.85)';g.beginPath();g.arc(sx,sy,1.8,0,7);g.fill()}g.globalCompositeOperation='source-over'}
+  const p=G.p;if(p){g.strokeStyle='rgba(120,200,255,.55)';g.lineWidth=2;ell(g,p.x,p.y+6,20,7);g.stroke()}
+  g.restore()}catch(e){g.restore()}}}
+}
+// logor ne pada na stenu: pomeri ga od prepreka (bez novih nasumičnih brojeva, bitka dana ostaje ista za sve)
+if(FEAT.gfx1){const _cp=nCampPos;nCampPos=function(){const q=_cp.apply(this,arguments);try{for(let it=0;it<6;it++){let mv=false;for(const r of G.obst||[]){const dx=q.x-r.x,dy=q.y-r.y,d=Math.hypot(dx,dy)||1,m=r.r+70;if(d<m){q.x=r.x+dx/d*m;q.y=r.y+dy/d*m;mv=true}}
+ q.x=clamp(q.x,120,G.W-120);q.y=clamp(q.y,120,G.H-120);if(!mv)break}}catch(e){}return q}}
+// ---------- oštre stene: crtaju se vektorski, u punoj rezoluciji ekrana, i sortiraju po dubini sa junacima ----------
+function gfxRockCanvas(o,S){const key=Math.round(S*4);if(o._rk&&o._rk.k===key)return o._rk;
+ const r=o.r,W=Math.ceil(r*2.9*S),H=Math.ceil(r*2.5*S),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.scale(S,S);
+ let sd=(phash(o.x,o.y)*7919+13)>>>0;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+ const cx=r*1.45,base=r*1.85,rx=r*1.12,ry=r*1.05,N=9,pts=[];
+ for(let i=0;i<N;i++){const a=Math.PI+i/(N-1)*Math.PI,j=.82+rn()*.3;pts.push([cx+Math.cos(a)*rx*j,base+Math.min(0,Math.sin(a))*ry*(i===0||i===N-1?.25:j)])}
+ const pk=[cx-r*(.1+rn()*.25),base-ry*(.55+rn()*.2)];
+ const reg=(G&&G.cfg&&REGIONS[G.cfg.reg])||REGIONS[0],dl=Math.round(34*((G&&G.day)||0));const[sr,sg,sb]=reg.stone.map(v=>v+dl);
+ const snow=G&&G.wx==='sneg',col=(b)=>`rgb(${Math.round(sr+26+b*100)},${Math.round(sg+26+b*96)},${Math.round(sb+28+b*92)})`;
+ // senka na tlu
+ g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(cx+r*.18,base+2,rx*1.08,r*.3,0,0,7);g.fill();
+ // prednji podnožni deo (tamniji pojas)
+ g.fillStyle=col(-.55);g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts)g.lineTo(q[0],q[1]);g.lineTo(pts[N-1][0],base+r*.12);g.quadraticCurveTo(cx,base+r*.32,pts[0][0],base+r*.12);g.closePath();g.fill();
+ // fasete od vrha (gornji deo)
+ for(let i=0;i<N-1;i++){const A=pts[i],B=pts[i+1];const mx=(A[0]+B[0])/2-pk[0],my=(A[1]+B[1])/2-pk[1];const ang=Math.atan2(my,mx);let b=Math.cos(ang+2.2)*.5+.12;b+=(rn()-.5)*.14;
+  g.fillStyle=col(b);g.beginPath();g.moveTo(pk[0],pk[1]);g.lineTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.closePath();g.fill();g.strokeStyle=col(b);g.lineWidth=.6;g.stroke()}
+ // prednje fasete: drugi greben daje zapreminu
+ const P2=[cx+r*(.05+rn()*.2),base-ry*(.18+rn()*.12)],Bm=[cx+r*.1,base+r*.2],L0=pts[0],R0=pts[N-1];
+ const face=(Q,b)=>{g.fillStyle=col(b);g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(const q of Q)g.lineTo(q[0],q[1]);g.closePath();g.fill();g.strokeStyle=col(b);g.lineWidth=.6;g.stroke()};
+ face([L0,pts[2],P2],.18);face([pts[2],pk,P2],.32);face([pk,pts[N-3],P2],-.12);face([pts[N-3],R0,P2],-.3);
+ face([L0,P2,Bm,[L0[0],base+r*.12]],-.05);face([P2,R0,[R0[0],base+r*.12],Bm],-.5);
+ // sneg na gornjim fasetama
+ if(snow){g.fillStyle='rgba(240,246,252,.92)';for(let i=1;i<N-2;i++){const A=pts[i],B=pts[i+1];if((A[1]+B[1])/2>pk[1]+ry*.45)continue;g.beginPath();g.moveTo(pk[0],pk[1]);g.lineTo(pk[0]+(A[0]-pk[0])*.55,pk[1]+(A[1]-pk[1])*.55);g.lineTo(pk[0]+(B[0]-pk[0])*.55,pk[1]+(B[1]-pk[1])*.55);g.closePath();g.fill()}}
+ // ivice faseta (svetle) i obris
+ g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;for(const q of [pts[2],pts[N-3],P2]){g.beginPath();g.moveTo(pk[0],pk[1]);g.lineTo(q[0],q[1]);g.stroke()}g.beginPath();g.moveTo(L0[0],L0[1]);g.lineTo(P2[0],P2[1]);g.lineTo(R0[0],R0[1]);g.stroke()
+ g.strokeStyle='rgba(14,12,18,.85)';g.lineWidth=1.6;g.lineJoin='round';g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts)g.lineTo(q[0],q[1]);g.lineTo(pts[N-1][0],base+r*.12);g.quadraticCurveTo(cx,base+r*.32,pts[0][0],base+r*.12);g.closePath();g.stroke();
+ // pukotina i mahovina
+ g.strokeStyle='rgba(20,16,24,.5)';g.lineWidth=1;g.beginPath();const k0=pts[3+Math.floor(rn()*3)];g.moveTo(pk[0]+(k0[0]-pk[0])*.3,pk[1]+(k0[1]-pk[1])*.3);g.lineTo(pk[0]+(k0[0]-pk[0])*.55+r*.06,pk[1]+(k0[1]-pk[1])*.55);g.lineTo(pk[0]+(k0[0]-pk[0])*.8,pk[1]+(k0[1]-pk[1])*.82);g.stroke();
+ for(let i=0;i<2;i++){const px=(i?R0[0]+r*.1:L0[0]-r*.05),py=base+r*.08,pr=r*(.09+rn()*.06);g.fillStyle=col(-.2);g.beginPath();g.ellipse(px,py,pr*1.3,pr,0,0,7);g.fill();g.strokeStyle='rgba(14,12,18,.7)';g.lineWidth=1;g.stroke();g.fillStyle=col(.35);g.beginPath();g.ellipse(px-pr*.3,py-pr*.35,pr*.6,pr*.35,0,0,7);g.fill()}
+ o._rk={k:key,c,ox:cx,oy:base,S};return o._rk}
+if(FEAT.gfx1){
+ {const _do=drawObst;drawObst=function(f,o,reg){if(G&&G._gfxRock&&o.kind==='rock')return;return _do.apply(this,arguments)}}
+ {const _mf=makeFloor;makeFloor=function(){if(G)G._gfxRock=1;const r=_mf.apply(this,arguments);try{if(G&&G.occ)G.occ=G.occ.filter(q=>!(q.o&&q.o.kind==='rock'))}catch(e){}return r}}
+ {const _md=modeDs;modeDs=function(ds,t){_md.apply(this,arguments);try{if(!G||!G._gfxRock)return;const S=ctx.getTransform().a;
+  for(const o of G.obst){if(o.kind!=='rock'||!gInView(o.x,o.y,o.r*2+40))continue;const by=o.y+o.r*.45;ds.push({y:by,f:()=>{const R=gfxRockCanvas(o,S);ctx.drawImage(R.c,o.x-R.ox,by-R.oy,R.c.width/R.S,R.c.height/R.S)}})}}catch(e){}}}
+}
+// ---------- ograde (palisada, pleter, zidina) više nisu providne: ne može se proći kroz njih ----------
+function fenceBlock(){if(!G||!G.decor)return;for(const d of G.decor){if((d.k!=='palisada'&&d.k!=='pleter'&&d.k!=='zidina')||d._fb)continue;d._fb=1;const w=(d.k==='zidina'?48:46)*d.s,r=w*.2;
+ for(const dx of [-w*.28,0,w*.28]){const x=d.x+dx,y=d.y-r*.4;if(G.obst.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r-4))continue;G.obst.push({x,y,r,kind:'hm',pts:[1,1,1,1,1,1,1,1,1,1],rot:0,seed:1,hay:1})}}}
+{const _gd=genDecor;genDecor=function(c){const r=_gd.apply(this,arguments);try{if(PROK&&save.h3d!==0)fenceBlock()}catch(e){}return r}}
+// ---------- dugmad Nazad / U boj: čisto podnožje kartice ----------
+{const st=document.createElement('style');st.textContent=`
+#sIntro .btns{bottom:-18px!important;margin:6px -22px -18px!important;padding:12px 22px 16px!important;background:linear-gradient(180deg,#e2cfa4,#d6bd8c)!important;border-top:1px solid rgba(120,70,24,.35);box-shadow:0 -14px 16px -6px rgba(220,197,150,.95)}
+@media (max-width:640px){#sIntro .btns{bottom:-14px!important;margin:6px -16px -14px!important;padding:10px 16px 12px!important}}`;document.head.appendChild(st)}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

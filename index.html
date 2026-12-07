@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796653022';
+const BUILD_ID='1796653951';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6228,14 +6228,14 @@ const joyReset=()=>{try{joy.on=false;joy.id=null;joy.x=joy.y=0;if(state==='play'
 addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});
 // 2) u bici dana: bez usporavanja pri obaranju, bez bloka koji usporava hod, blaga trešnja, manje čestica
 const isNal=()=>G&&G.cfg&&G.cfg.type==='nalet';
-{const _u=update;update=function(dt){if(isNal()){G.hs=0;G.blockOn=false;if(G.shake>3)G.shake=3;if(G.parts&&G.parts.length>200)G.parts.splice(0,G.parts.length-200)}return _u.call(this,dt)}}
+{const _u=update;update=function(dt){if(isNal()){G.hs=0;G.blockOn=false;if(G.shake>(FEAT.gfx1?6:3))G.shake=FEAT.gfx1?6:3;if(G.parts&&G.parts.length>200)G.parts.splice(0,G.parts.length-200)}return _u.call(this,dt)}}
 // udar: ne vuče junaka ka meti dok ti vodiš palicom; kad ne vodiš, blag iskorak
 {const _hs=heavyStrike;heavyStrike=function(){if(!isNal())return _hs.apply(this,arguments);const p=G.p,kx=p.kx,ky=p.ky;const r=_hs.apply(this,arguments);
  const k=(joy.on&&(joy.x||joy.y))||keys.l||keys.r||keys.u||keys.d?0:.45;p.kx=kx+(p.kx-kx)*k;p.ky=ky+(p.ky-ky)*k;return r}}
 // udarac protivnika jedva pomera junaka, da kretanje ostane tvoje
-{const _h=hurtPlayer;hurtPlayer=function(amt,src){if(!isNal())return _h.apply(this,arguments);const p=G.p,kx=p.kx,ky=p.ky;const r=_h.apply(this,arguments);if(G&&G.p===p){p.kx=kx+(p.kx-kx)*.25;p.ky=ky+(p.ky-ky)*.25}return r}}
+{const _h=hurtPlayer;hurtPlayer=function(amt,src){if(!isNal())return _h.apply(this,arguments);const p=G.p,kx=p.kx,ky=p.ky;const r=_h.apply(this,arguments);if(G&&G.p===p){const kq=FEAT.gfx1?.45:.25;p.kx=kx+(p.kx-kx)*kq;p.ky=ky+(p.ky-ky)*kq}return r}}
 // sam udarac junaka jači (70% umesto 40%), da borba teče
-{const _a=autoAttack;autoAttack=function(dt){if(!isNal())return _a.apply(this,arguments);const st=G.st,d0=st.dmg;st.dmg=d0*1.75;try{return _a.apply(this,arguments)}finally{st.dmg=d0}}}
+{const _a=autoAttack;autoAttack=function(dt){if(!isNal())return _a.apply(this,arguments);const st=G.st,d0=st.dmg;st.dmg=d0*(FEAT.gfx1?1.3:1.75);try{return _a.apply(this,arguments)}finally{st.dmg=d0}}}
 // 3) pred bitku: koliko je bitka teža zbog Ognjišta
 {const _in=intro;intro=function(c){const r=_in.apply(this,arguments);try{if(c&&c.type==='nalet'){const og=Math.max(1,save.b.ognjiste||1),el=$('#iStory');
  if(el&&og>1)el.insertAdjacentHTML('beforeend',`<span class="nrule">Težina prati tvoje Ognjište (${og}): neprijatelji su jači za ${Math.round(.035*(og-1)*100)}% i ima ih više, a svaki odneseni plen vredi ${Math.round(.02*(og-1)*100)}% više.</span>`)}}catch(_){}return r}}
@@ -6459,13 +6459,37 @@ if(FEAT.gfx1){
   for(const o of G.obst){if(o.kind!=='rock'||!gInView(o.x,o.y,o.r*2+40))continue;const by=o.y+o.r*.45;ds.push({y:by,f:()=>{const R=gfxRockCanvas(o,S);ctx.drawImage(R.c,o.x-R.ox,by-R.oy,R.c.width/R.S,R.c.height/R.S)}})}}catch(e){}}}
 }
 // ---------- ograde (palisada, pleter, zidina) više nisu providne: ne može se proći kroz njih ----------
-function fenceBlock(){if(!G||!G.decor)return;for(const d of G.decor){if((d.k!=='palisada'&&d.k!=='pleter'&&d.k!=='zidina')||d._fb)continue;d._fb=1;const w=(d.k==='zidina'?48:46)*d.s,r=w*.2;
- for(const dx of [-w*.28,0,w*.28]){const x=d.x+dx,y=d.y-r*.4;if(G.obst.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r-4))continue;G.obst.push({x,y,r,kind:'hm',pts:[1,1,1,1,1,1,1,1,1,1],rot:0,seed:1,hay:1})}}}
+function fenceBlock(){if(!G||!G.decor)return;for(const d of G.decor){if((d.k!=='palisada'&&d.k!=='pleter'&&d.k!=='zidina')||d._fb)continue;d._fb=1;const w=(d.k==='zidina'?48:46)*d.s;
+ // tanak pravougaonik duž ograde: klizi se uz nju, nema zaglavljivanja između krugova
+ const o={x:d.x-w*.47,y:d.y-9,w:w*.94,h:9,kind:'hw'};if(G.p&&G.p.x>o.x-16&&G.p.x<o.x+o.w+16&&G.p.y>o.y-16&&G.p.y<o.y+o.h+16)continue;G.walls.push(o)}}
 {const _gd=genDecor;genDecor=function(c){const r=_gd.apply(this,arguments);try{if(PROK&&save.h3d!==0)fenceBlock()}catch(e){}return r}}
 // ---------- dugmad Nazad / U boj: čisto podnožje kartice ----------
 {const st=document.createElement('style');st.textContent=`
 #sIntro .btns{bottom:-18px!important;margin:6px -22px -18px!important;padding:12px 22px 16px!important;background:linear-gradient(180deg,#e2cfa4,#d6bd8c)!important;border-top:1px solid rgba(120,70,24,.35);box-shadow:0 -14px 16px -6px rgba(220,197,150,.95)}
 @media (max-width:640px){#sIntro .btns{bottom:-14px!important;margin:6px -16px -14px!important;padding:10px 16px 12px!important}}`;document.head.appendChild(st)}
+// ---------- osećaj udarca i teža borba u bici dani (test) ----------
+if(FEAT.gfx1){
+ // neprijatelji izdrže više i jače udaraju
+ {const _m=mkEnemy;mkEnemy=function(type,pos,extra){const e=_m.apply(this,arguments);try{if(e&&G&&G.cfg&&G.cfg.type==='nalet'&&!e.ally){e.hp*=1.35;e.max=(e.max||e.hp)*1.35;e.dmg*=1.4}}catch(_){}return e}}
+ // pogodak: neprijatelj se na trenutak "zaledi" (samo on, ne cela igra), jači odbačaj, trzaj kamere i bljesak udarca
+ {const _dm=dmgEnemy;dmgEnemy=function(e,d,kx=0,ky=0){const was=e&&e.hp>0;const nal=G&&G.cfg&&G.cfg.type==='nalet';const r=_dm.call(this,e,d,nal?kx*1.5:kx,nal?ky*1.5:ky);try{if(nal&&was&&!window.__quiet){
+  e.frz=e.hp>0?.07:0;G.shake=Math.max(G.shake||0,e.hp<=0?4.5:2.2);(G.imp=G.imp||[]).push({x:e.x,y:e.y-16,t:.14,k:e.hp<=0?1.4:1});if(G.imp.length>10)G.imp.shift()}}catch(_){}return r}}
+ {const _u=update;update=function(dt){let F=null;try{if(G&&G.cfg&&G.cfg.type==='nalet'){F=[];for(const e of G.enemies)if(e.frz>0){e.frz-=dt;F.push([e,e.x,e.y])}if(G.imp){for(const q of G.imp)q.t-=dt;G.imp=G.imp.filter(q=>q.t>0)}}}catch(_){}
+  const r=_u.apply(this,arguments);if(F)for(const [e,x,y] of F){e.x=x;e.y=y}return r}}
+ // kad tebe udare: crveni rub ekrana, trzaj
+ {const _hp=hurtPlayer;hurtPlayer=function(amt,src){const h0=G?G.hp:0;const r=_hp.apply(this,arguments);try{if(G&&G.cfg&&G.cfg.type==='nalet'&&G.hp<h0){G.vig=.6;G.shake=Math.max(G.shake||0,6)}}catch(_){}return r}}
+ {const _md=modeDraw;modeDraw=function(g,t){_md(g,t);try{if(!G||!G.imp)return;g.save();g.globalCompositeOperation='lighter';for(const q of G.imp){const k=q.t/.14,R=(1-k)*22*q.k+6;g.strokeStyle=`rgba(255,240,200,${k*.9})`;g.lineWidth=3*k+1;g.beginPath();g.arc(q.x,q.y,R,0,7);g.stroke();
+   g.fillStyle=`rgba(255,250,230,${k*.7})`;g.beginPath();for(let i=0;i<4;i++){const a=i*1.5708+.785,L=R*1.5;g.moveTo(q.x,q.y);g.lineTo(q.x+Math.cos(a+.18)*L*.25,q.y+Math.sin(a+.18)*L*.25);g.lineTo(q.x+Math.cos(a)*L,q.y+Math.sin(a)*L);g.lineTo(q.x+Math.cos(a-.18)*L*.25,q.y+Math.sin(a-.18)*L*.25)}g.fill()}g.restore()}catch(e){g.restore()}}}
+}
+// ---------- dugmad za borbu u luku oko "Udar" (kao u akcionim igrama), bez preklapanja ----------
+function gfxBtnArc(){try{const u=$('#udarBtn'),z=$('#izmBtn'),a=$('#abBtn');if(!u||!u.offsetWidth||!document.body.classList.contains('playing'))return;
+ for(const b of [z,a])if(b)b.style.removeProperty('left'),b.style.removeProperty('top'),b.style.removeProperty('right'),b.style.removeProperty('bottom');
+ const R=u.getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,ru=R.width/2,left=document.body.classList.contains('abl')||cx<innerWidth/2;
+ const put=(b,ang)=>{if(!b||!b.offsetWidth)return;const rb=b.offsetWidth/2,d=ru+rb+14,x=cx+(left?-1:1)*Math.cos(ang)*d,y=cy-Math.sin(ang)*d;const P=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+  b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important');b.style.setProperty('left',Math.round(x-rb-P.left)+'px','important');b.style.setProperty('top',Math.round(y-rb-P.top)+'px','important')};
+ // Izmakni iznad, sposobnost (štit) levo; uglovi mereni od leve strane
+ put(z,Math.PI*.56);put(a,Math.PI*.94)}catch(e){}}
+if(FEAT.gfx1&&typeof macSwap==='function'){const _ms=macSwap;macSwap=function(){const r=_ms.apply(this,arguments);gfxBtnArc();return r}}
 /* ===== Vodič kroz igru: sve na jednom mestu, prostim rečima (dugme ? pored imena odreda) ===== */
 {const st=document.createElement('style');st.textContent=`
 .vod{font-size:14.5px;line-height:1.45}.vod .vtop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vod .vtop .btn{flex:1 1 150px}

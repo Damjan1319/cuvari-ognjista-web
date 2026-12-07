@@ -3764,7 +3764,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796645552';
+const BUILD_ID='1796649637';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6259,8 +6259,8 @@ if(FEAT.dan2){
  .dhist p{margin:0;font:500 14.5px/1.4 'EB Garamond',serif;color:#3a2a1a}.dq{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(110,60,20,.3)}.dq b{display:block;font:700 14.5px 'EB Garamond',serif;color:#3a1c0c;margin-bottom:6px}
  .dq .o{display:grid;gap:6px}.dq button{padding:8px 10px;border-radius:8px;border:1px solid rgba(110,60,20,.35);background:#fffaf0;font:600 14px 'Alegreya Sans',sans-serif;color:#3a2a1a;text-align:left;cursor:pointer}
  .dq button.ok{background:#dff3d0;border-color:#4a8a2a}.dq button.no{background:#f7d9cf;border-color:#a8402a}.dq .r{margin-top:6px;font:600 13.5px 'Alegreya Sans',sans-serif}
- .dstk{position:absolute;top:2px;right:4px;display:flex;align-items:center;gap:1px;font:800 11px 'Alegreya Sans',sans-serif;color:#ffd27a;background:rgba(60,20,8,.75);border-radius:8px;padding:0 5px 0 2px;line-height:16px}.dstk .ic{width:13px!important;height:13px!important}
- #dailyBtn{position:relative}.dstrk{display:block;margin-top:8px;font:600 13.5px 'Alegreya Sans',sans-serif;color:#7a3a10}`;document.head.appendChild(st);
+ .dstk{flex:none!important;max-width:44px!important;position:absolute!important;top:3px!important;right:5px!important;height:17px!important;width:auto!important;box-sizing:border-box;display:flex;align-items:center;gap:1px;font:800 11px 'Alegreya Sans',sans-serif;color:#ffd27a;background:rgba(60,20,8,.75);border-radius:8px;padding:0 5px 0 2px;line-height:16px}.dstk .ic,.dstk svg,.dstk img,.dstk span{width:14px!important;height:14px!important;min-width:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+ .dstrk{display:block;margin-top:8px;font:600 13.5px 'Alegreya Sans',sans-serif;color:#7a3a10}`;document.head.appendChild(st);
  // hub: plamen sa brojem dana zaredom
  {const _rh=renderHub;renderHub=function(){const r=_rh.apply(this,arguments);try{const db=$('#dailyBtn'),n=dStreakDone();if(db&&n>0)db.insertAdjacentHTML('beforeend',`<span class="dstk" title="Dana zaredom">${icon('zar')}${n}</span>`)}catch(e){}return r}}
  // pred bitku: niz, istorija dana i pitanje dana

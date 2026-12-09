@@ -640,11 +640,11 @@ body.manual #abBtn{bottom:96px}
  #atkBtn{right:104px;bottom:20px;width:64px;height:64px}
  body.manual #abBtn{bottom:96px}
 }
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sab:var(--sb)}
 #hud{inset:var(--st) var(--sr) var(--sb) var(--sl)}
 #hubUI{inset:var(--st) var(--sr) 0 var(--sl)}#hubUI>.nav{margin-left:calc(-1*var(--sl));margin-right:calc(-1*var(--sr))}#hubG{margin-right:var(--sr)}
 #sheet{inset:0}.sheet-in{box-sizing:border-box;padding-top:var(--st);padding-bottom:var(--sb);padding-right:var(--sr)}
-.screen{padding-top:calc(max(12px,2vh) + var(--st));padding-bottom:calc(max(12px,2vh) + var(--sb))}
+.screen{padding-top:calc(max(12px,2vh) + var(--st));padding-bottom:calc(max(12px,2vh) + var(--sb));padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}
 html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #notes .ntf{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;cursor:pointer;touch-action:pan-y}
 #notes .ntx{flex:1;min-width:0}
@@ -679,7 +679,7 @@ body.spect #abBtn,body.spect #joy,body.spect #atkBtn{display:none!important}
 .daily .anv{display:block;font-style:normal;font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffd27a}.daily.anniv{box-shadow:0 0 0 2px rgba(212,166,64,.75),0 6px 18px rgba(0,0,0,.35)}
 .hron{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.hron li{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:14px;line-height:1.4;color:#3a2614;padding-bottom:8px;border-bottom:1px dashed rgba(90,50,20,.22)}
 .hron b{font-family:Cinzel,serif;color:#7a1a10;font-size:13px}.hron em{display:block;font-style:normal;font-weight:700;color:#2e1c0e}
-#sResult .card{max-height:calc(100vh - 24px);overflow-y:auto}
+#sResult .card{max-height:calc(100vh - 24px - var(--st) - var(--sb));max-height:calc(100dvh - 24px - var(--st) - var(--sb));overflow-y:auto}
 
 /* ===== srednjovekovni srpski stil: freska, zlato, pleter ===== */
 :root{--fres:#6e1a10;--fres2:#8e2414;--zlato:#d8b060;--zlato2:#9a7038;--lapis:#1e3560;--orah:#2a1a0e}
@@ -827,7 +827,7 @@ body.spect #abBtn,body.spect #joy,body.spect #atkBtn{display:none!important}
 @media (max-width:640px){#notes{top:calc(122px + var(--st))!important}#notes .ntf{font-size:13px!important}}
 
 /* ===== kartica bitke ===== */
-#sIntro .card,#sResult .card{padding:22px 22px 18px!important;max-height:calc(100dvh - 20px);overflow:auto;scrollbar-width:none}
+#sIntro .card,#sResult .card{padding:22px 22px 18px!important;max-height:calc(100dvh - 20px - var(--st) - var(--sb));overflow:auto;scrollbar-width:none}
 #sIntro .card::-webkit-scrollbar{display:none}
 #sIntro .card{box-shadow:0 0 0 3px #3a2210,0 0 0 5px #9a7038,0 0 0 6px #1a0e06,inset 0 0 0 7px rgba(255,250,232,.0),inset 0 0 0 8px rgba(110,26,16,.28),inset 0 0 46px rgba(110,58,18,.42),0 30px 80px rgba(0,0,0,.75)!important}
 #iKick{font-size:11px!important;letter-spacing:.22em!important;color:#8a4a1c!important}
@@ -1287,7 +1287,7 @@ const memberPow=m=>Math.round((defense()*.9+heroPower(curHero().id))*m.f);
 
 /* ---------- zvuk ---------- */
 let AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function ac(){if(!AC){try{{const C=window.AudioContext||window.webkitAudioContext;try{AC=new C({latencyHint:'playback'})}catch(_){AC=new C()}}}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tone(f,d,type='sine',v=.12,slide=0,delay=0){const a=AC;if(!a||save.muted||window.__quiet)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
 let lastSfx={};const lim=(k,ms)=>{const n=performance.now();if(lastSfx[k]&&n-lastSfx[k]<ms)return false;lastSfx[k]=n;return true};
 const sfx={
@@ -3766,7 +3766,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1796666195';
+const BUILD_ID='1796811075';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -5288,7 +5288,7 @@ setTimeout(()=>{const _er=endRun;endRun=function(win){const r0={...save.res},w0=
 // prozor za izbor zakona
 {const st=document.createElement('style');st.textContent=`#lawP{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,5,3,.72);overflow:auto}
 #lawP.on{display:flex}
-#lawP .in{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#fbf1d8,#ead6ac);border-radius:6px;box-shadow:0 0 0 3px #3a2210,0 0 0 5px #9a7038,0 20px 60px rgba(0,0,0,.6);padding:18px 16px 14px;color:#2e1c0e;box-sizing:border-box}
+#lawP .in{width:min(520px,100%);max-height:calc(100dvh - 32px - var(--st) - var(--sb));overflow:auto;background:linear-gradient(180deg,#fbf1d8,#ead6ac);border-radius:6px;box-shadow:0 0 0 3px #3a2210,0 0 0 5px #9a7038,0 20px 60px rgba(0,0,0,.6);padding:18px 16px 14px;color:#2e1c0e;box-sizing:border-box}
 #lawP h3{margin:0 0 4px;font:800 19px Cinzel,serif;color:#5e1a0c;text-align:center}
 #lawP p{margin:0 0 12px;font:500 14px 'EB Garamond',serif;text-align:center;color:#5a3e22}
 #lawP .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -6361,6 +6361,9 @@ if(FEAT.dan2){
 function reloadKeep(){try{sessionStorage.setItem('cuvari-return',save.tribe&&state!=='title'?'hub':'')}catch(e){}location.reload()}
 (()=>{let r=null;try{r=sessionStorage.getItem('cuvari-return');sessionStorage.removeItem('cuvari-return')}catch(e){}
  if(r==='hub'&&save.tribe)setTimeout(()=>{try{if(state==='title')goHub()}catch(e){}},0)})();
+
+/* prostor za sistemsku traku telefona (dugmad nazad/početna) i ekrane sa usekom */
+{const st=document.createElement('style');st.textContent=`#bpop{margin-bottom:var(--sb);max-height:calc(100dvh - 140px - var(--st) - var(--sb))}`;document.head.appendChild(st)}
 /* Vokativ za pozdrav prijavljenog igraca i jedinstvena imena odreda (kolekcija odredi u oblaku). */
 function vokativ(full){const w=String(full||'').trim().split(/\s+/)[0]||'';if(!w)return '';
  const lo=w.toLowerCase();const ex={petar:'Petre',ivan:'Ivane',luka:'Luko',jovan:'Jovane',dragan:'Dragane',marko:'Marko',nikola:'Nikola'};
@@ -6651,7 +6654,7 @@ function notifEvents(){const now=Date.now(),out=[];
  return out.filter(e=>e.at>now+30000)}
 let _notifT=null,_notifWeb=[];
 function notifSchedule(){if(!notifOn())return;clearTimeout(_notifT);_notifT=setTimeout(()=>{const ev=notifEvents(),LN=NOTIF_LN();
- if(LN){try{LN.cancel({notifications:[1,10,11,12,13,20,30].map(id=>({id}))}).catch(()=>{}).then(()=>LN.schedule({notifications:ev.map(e=>({id:e.id,title:e.title,body:e.body,schedule:{at:new Date(e.at),allowWhileIdle:true}}))})).catch(()=>{})}catch(e){}return}
+ if(LN){try{LN.cancel({notifications:[1,10,11,12,13,20,30].map(id=>({id}))}).catch(()=>{}).then(()=>LN.schedule({notifications:ev.map(e=>({id:e.id,title:e.title,body:e.body,schedule:{at:new Date(e.at),allowWhileIdle:true},isExactNotification:false}))})).catch(()=>{})}catch(e){}return}
  _notifWeb.forEach(clearTimeout);_notifWeb=[];if(!('Notification' in window)||Notification.permission!=='granted')return;
  for(const e of ev){const d=e.at-Date.now();if(d<6*3600e3)_notifWeb.push(setTimeout(()=>{if(!document.hidden)return;try{navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,{body:e.body,icon:'icon-192.png',tag:'cuvari'+e.id})).catch(()=>new Notification(e.title,{body:e.body})):new Notification(e.title,{body:e.body})}catch(_){}},d))}},400)}
 async function notifEnable(){const LN=NOTIF_LN();let ok=false;

@@ -3766,7 +3766,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1797157056';
+const BUILD_ID='1797166067';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -4268,7 +4268,7 @@ setTimeout(()=>{try{const sb=/SamsungBrowser/i.test(navigator.userAgent),dk=matc
  if(G&&c&&c.type==='nalet'){G.score=0;G.mult=1;G.chain=0;G.bestChain=0;G.chainT=0;G.nSpawn=1;G.goldT=14;G.waves=null;c.spawnEvery=1e9;G.nextSpawn=1e9;G.prog=0}return r}}
 {const _u=update;update=function(dt){if(!G||state!=='play'||G.cfg.type!=='nalet'||G.choice)return _u.call(this,dt);const c=G.cfg;const r=_u.call(this,dt);if(!G||state!=='play')return r;
  G.prog=Math.min(G.t,c.goal-0.01);G.chainT-=dt;if(G.chainT<=0&&G.chain){G.chain=0;G.mult=1}
- G.nSpawn-=dt;const alive=G.enemies.filter(e=>e.hp>0).length;const OG=Math.max(1,save.b.ognjiste||1);if(G.nSpawn<=0&&alive<34+Math.floor(OG/2)){G.nSpawn=Math.max(.4,(1.3-G.t*.009)*(1-Math.min(.3,(OG-1)*.009)));const n=3+Math.floor(G.t/20);for(let i=0;i<n;i++){const a=R()*6.283,dd=380+R()*160;
+ G.nSpawn-=dt;const alive=G.enemies.filter(e=>e.hp>0).length;const OG=Math.max(1,(G.dStd?DSTD.ogn:save.b.ognjiste)||1);if(G.nSpawn<=0&&alive<34+Math.floor(OG/2)){G.nSpawn=Math.max(.4,(1.3-G.t*.009)*(1-Math.min(.3,(OG-1)*.009)));const n=3+Math.floor(G.t/20);for(let i=0;i<n;i++){const a=R()*6.283,dd=380+R()*160;
    const t=R()<.12+G.t*.002?'gutac':R()<.25?'lovac':R()<.15?'vrac':'senka';const e=spawnEnemy(t,{x:clamp(G.p.x+Math.cos(a)*dd,40,G.W-40),y:clamp(G.p.y+Math.sin(a)*dd,40,G.H-40)});if(e){const k=.7*(1+.035*(OG-1));e.hp*=k;e.max*=k;e.dmg*=1+.025*(OG-1);e.hunt=99}}}
  G.goldT-=dt;if(G.goldT<=0){G.goldT=18;const a=R()*6.283;const e=spawnEnemy('barjaktar',{x:clamp(G.p.x+Math.cos(a)*420,40,G.W-40),y:clamp(G.p.y+Math.sin(a)*420,40,G.H-40)},{gold:1});if(e){toast('Zlatni barjaktar! Obori ga za veliki bonus');G.toastT=2.2}}
  if(G.t>=c.goal){G.prog=c.goal;return endRun(true)}

@@ -3702,7 +3702,8 @@ function battleTourSteps(){const tu=typeof touchUI!=='undefined'&&touchUI;return
  {t:'Cilj bitke',x:'Ovde piše <b>šta moraš da uradiš</b> i koliko ti je ostalo. Na ivici ekrana zlatne strelice pokazuju kuda da ideš.',el:'.mplate'},
  tu?{t:'Kretanje',x:'<b>Prevuci prstom</b> po levoj strani ekrana da povedeš junaka. Pusti prst i junak staje.',el:joyRect,finger:1,round:1}
    :{t:'Kretanje',x:'Kreći se <b>strelicama</b> ili tasterima <b>W A S D</b>. Moć junaka pokrećeš <b>razmaknicom</b> (Space).'},
- {t:'Napad',x:'Junak <b>sam udara</b> najbližeg neprijatelja kad mu priđeš. Pazi: neprijatelj zamahne pre udarca, pa se pomeri na vreme i promašiće.',el:'#atkBtn',opt:true},
+ tu?{t:'Napad',x:'Junak <b>sam udara</b> najbližeg neprijatelja kad mu priđeš. Pazi: neprijatelj zamahne pre udarca, pa se pomeri na vreme i promašiće.',el:'#atkBtn',opt:true}
+   :{t:'Napad',x:'Junak <b>sam udara</b> najbližeg neprijatelja. <b>Levi klik</b> mišem je jak udarac (zadrži za blok), a <b>desni klik</b> je izmicanje. Pazi: neprijatelj zamahne pre udarca.'},
  {t:'Moć junaka',x:'Kad se zlatni prsten napuni, pritisni dugme za <b>moć</b>. Najjači udarac u bici, koristi ga kad te opkole.',el:'#abBtn',round:1},
  {t:'Pauza',x:'Ovde zaustavljaš bitku, menjaš zvuk ili pismo (ćirilica/latinica) i ponovo otvaraš ovo uputstvo.',el:'#pauseBtn',round:1},
  {t:'U boj!',x:'To je sve. Prati cilj, skupljaj žar i čuvaj zdravlje. Srećno, junače!',btn:'U boj!'}]}
@@ -3766,7 +3767,7 @@ setInterval(()=>{if(!save.wounded)return;const now=Date.now();save._healSeen=sav
  for(const k in save.wounded){const t=save.wounded[k];if(t<=now&&!save._healSeen[k+t]){save._healSeen[k+t]=1;ch=1;logAdd(`<b>${esc(k)}</b> je ozdravio i ponovo ide u boj.`,'good')}}
  if(ch){for(const k in save._healSeen){const t=+k.replace(/^\D+/,'');if(t&&now-t>864e5)delete save._healSeen[k]}try{persist()}catch(e){}}},15000);
 /* ---------- automatsko učitavanje nove verzije ---------- */
-const BUILD_ID='1797166067';
+const BUILD_ID='1797242838';
 function updCheck(){if(location.protocol!=='https:'||(typeof state!=='undefined'&&(state==='play'||state==='pause')))return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD_ID='(\d+)'/);
   if(m&&+m[1]>+BUILD_ID){let k='';try{k=sessionStorage.getItem('cuvari-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('cuvari-upd',m[1])}catch(e){}try{persist()}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
@@ -6846,6 +6847,16 @@ async function dLate(day,v,k){try{const fb=CL.fb,u=CL.user;if(!fb||!u||!save.tri
 {let pz=0;setInterval(()=>{try{if(state!=='pause'||!G||document.hidden){pz=0;return}
  const vis=screens.some(s=>s.classList.contains('on'))||(typeof TOUR!=='undefined'&&TOUR.on&&(()=>{const t=document.getElementById('tour');return t&&getComputedStyle(t).display!=='none'})())||['#lsCard.on','#bless.on'].some(q=>document.querySelector(q))||sheetOpen;
  if(vis){pz=0;return}pz++;if(pz>=3){pz=0;state='play';try{if(typeof last!=='undefined')last=performance.now()}catch(e){}}}catch(e){}},1000)}
+// 19) računar: levi klik mišem = Udar (držanje = blok), desni klik = Izmakni; prevlačenje mišem i dalje vodi junaka
+{let mHeld=false,mBlock=false,mT=0,mx0=0,my0=0;
+ const mOff=()=>{mHeld=false;clearTimeout(mT);if(mBlock&&G)G.blockOn=false;mBlock=false};
+ cv.addEventListener('pointerdown',e=>{try{if(e.pointerType!=='mouse'||state!=='play'||!G||G.spect)return;
+  if(e.button===2){e.preventDefault();e.stopImmediatePropagation();if(typeof ac==='function')ac();dodge();return}
+  if(e.button!==0)return;heavyStrike();mHeld=true;mx0=e.clientX;my0=e.clientY;clearTimeout(mT);
+  mT=setTimeout(()=>{if(mHeld&&G&&state==='play'&&G.sta>5){G.blockOn=true;mBlock=true}},320)}catch(_){}},true);
+ cv.addEventListener('pointermove',e=>{if(mHeld&&e.pointerType==='mouse'&&Math.hypot(e.clientX-mx0,e.clientY-my0)>10)mOff()});
+ addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mOff()});addEventListener('blur',mOff);
+ cv.addEventListener('contextmenu',e=>{if(state==='play'||state==='pause')e.preventDefault()})}
 
 const VIL={W:1800,H:1180,cx:900,gy:640};
 const mixC=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));const rgb=c=>`rgb(${c})`;
